@@ -7,6 +7,7 @@ import { Navbar } from "@/components/navbar";
 import { Link } from "@nextui-org/link";
 import clsx from "clsx";
 import { HeartFilledIcon } from "@/components/icons";
+import Script from "next/script";
 
 export const metadata: Metadata = {
 	title: {
@@ -32,6 +33,21 @@ export default function RootLayout({
 }) {
 	return (
 		<html lang="en" suppressHydrationWarning>
+				<Script
+					strategy="lazyOnload"
+					src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.googleAnalyticsMeasurementId}`}
+				/>
+
+				<Script strategy="lazyOnload" id="google-analytics-tag">
+					{`
+					window.dataLayer = window.dataLayer || [];
+					function gtag(){dataLayer.push(arguments);}
+					gtag('js', new Date());
+					gtag('config', '${siteConfig.googleAnalyticsMeasurementId}', {
+					page_path: window.location.pathname,
+					});
+				`}
+				</Script>
 			<head />
 			<body
 				className={clsx(
