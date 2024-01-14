@@ -1,0 +1,8 @@
+# Python binary directory
+__pycache__
+
+# VSCode directory
+.vscode
+
+# test directory
+test
