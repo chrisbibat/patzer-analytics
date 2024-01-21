@@ -14,39 +14,26 @@ class tagPairToken(Enum):
 class movetextToken(Enum):
     LBRACE = 0
     RBRACE = 1
-    LBRACK = 2
-    RBRACK = 3
 
-    MOVE_NUM = 4
-    MOVE = 5
+    MOVE_NUM = 2
+    MOVE = 3
 
-    COMMAND = 6
-    STRING = 7
-
+    COMMAND = 4
+    STRING = 5
+        
 
 def tokenizeTagPairs(tagPairs: str):
     tokens = []
 
     index = 0
     while index < len(tagPairs):
-        if tagPairs[index].isalnum() or tagPairs[index] == "_":
-            buf = ""
-
-            while tagPairs[index].isalnum() or tagPairs[index] == "_":
-                buf += tagPairs[index]
-                index += 1
-            
-            tokens.append((tagPairToken.SYMBOL, buf))
-            index += 1
-            continue
-
         match tagPairs[index]:
             case "[":
                 tokens.append((tagPairToken.LBRACK, "["))
                 index += 1
             case "]":
                 tokens.append((tagPairToken.RBRACK, "]"))
-                index += 1
+                index += 2
             case "\"":
                 buf = ""
                 index += 1
@@ -58,9 +45,51 @@ def tokenizeTagPairs(tagPairs: str):
                 tokens.append((tagPairToken.STRING, buf))
                 index += 1
             case other:
-                index += 1
+                if tagPairs[index].isalnum() or tagPairs[index] == "_":
+                    buf = ""
+
+                    while tagPairs[index].isalnum() or tagPairs[index] == "_":
+                        buf += tagPairs[index]
+                        index += 1
+                    
+                    tokens.append((tagPairToken.SYMBOL, buf))
+                    index += 2
+                else:
+                    index += 1
 
     return tokens
+
+
+def tokenizeMovetext(movetext: str):
+    tokens = []
+
+    index = 0
+    while index < len(movetext):
+        match movetext[index]:
+            case "{":
+                tokens.append((movetextToken.LBRACE, "{"))
+                index += 1
+            case "}":
+                tokens.append((movetextToken.RBRACE, "}"))
+                index += 1
+            case "[":
+                buf = ""
+                index += 2
+
+                while movetext[index] != " ":
+                    buf += movetext[index]
+                    index += 1
+                
+                tokens.append((movetextToken.COMMAND, buf))
+                index += 1
+
+                while movetext[index] != "]":
+                    buf += movetext[index]
+                    index += 1
+
+                tokens.append((movetextToken.STRING, buf))
+                index += 1
+
 
 def extractTagPairs(pgnFile: __file__):
     tagPairs = ""
