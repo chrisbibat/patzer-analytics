@@ -2,6 +2,7 @@ import sys
 import os
 
 import csv
+import math
 
 # PGN file resources:
 # https://en.wikipedia.org/wiki/Portable_Game_Notation
@@ -122,7 +123,35 @@ def calcCentipawnDiffs(moveList: list):
 
         blackEval = move[5]
         move.insert(6, round(100 * (float(whiteEval) - float(blackEval))))
-        prevEval = float(whiteEval)
+        prevEval = float(blackEval)
+
+def calcWinPercentages(moveList: list):
+    for move in moveList:
+        whiteCentipawns = float(move[2]) * 100
+        move.insert(4, round(50 + 50 * (2 / (1 + math.exp(-0.00368208 * whiteCentipawns)) - 1), 2))
+
+        if len(move) == 5:
+            break
+
+        blackCentipawns = float(move[6]) * -100
+        move.insert(8, round(50 + 50 * (2 / (1 + math.exp(-0.00368208 * blackCentipawns)) - 1), 2))
+
+def calcWinPercentDiffs(moveList: list):
+    prevWinPercent = 50
+    for move in moveList:
+        whiteWinPercent = float(move[4])
+        move.insert(5, round(whiteWinPercent - (100 - prevWinPercent), 2))
+
+        if len(move) == 6:
+            break
+
+        blackWinPercent = float(move[9])
+        move.insert(10, round(blackWinPercent - (100 - whiteWinPercent), 2))
+        prevWinPercent = blackWinPercent
+
+    # pad hack
+    for move in moveList:
+        move.insert(6, "")
 
 
 def main():
@@ -151,23 +180,38 @@ def main():
         
     csvWriter = csv.writer(outFile)
 
-    # parse tag pairs and write to CSV file
-    while (line := inFile.readline()) != "\n":
-        key, val = parseTagPair(line)
+    while (line := inFile.readline()) != "":
 
-        if len(key) == 0 or len(val) == 0:
-            sys.stderr.write("Error parsing tag pair from the following line: " + line + "Exiting...\n")
-            sys.exit(1)
-        csvWriter.writerow([key, val])
-    csvWriter.writerow([])
+        # parse tag pairs and write to CSV file
+        while (line := inFile.readline()) != "\n":
+            key, val = parseTagPair(line)
 
-    # parse movetext and write to CSV file
-    movetext = inFile.readline()
-    moveList = parseMovetext(movetext)
-    calcCentipawnDiffs(moveList)
+            if len(key) == 0 or len(val) == 0:
+                sys.stderr.write("Error parsing tag pair from the following line: " + line + "Exiting...\n")
+                sys.exit(1)
+            csvWriter.writerow([key, val])
+        csvWriter.writerow([])
 
-    for x in moveList:
-        csvWriter.writerow(x)
+        # parse movetext and write to CSV file
+        movetext = inFile.readline()
+        moveList = parseMovetext(movetext)
+        calcCentipawnDiffs(moveList)
+        calcWinPercentages(moveList)
+        calcWinPercentDiffs(moveList)
+
+        # write headers
+        csvWriter.writerow(["Move Number", " White Move", "Eval", "Wht. Centipawn Change", "Wht. Win Percent", "Wht. Win Percent Change", "",
+            "Black Move", "Eval", "Blk. Centipawn Change", "Blk. Win Percent", "Blk. Win Percent Change"])
+
+        for x in moveList:
+            csvWriter.writerow(x)
+
+        csvWriter.writerow([])
+        csvWriter.writerow([])
+
+        # advance to next game
+        while (line := inFile.readline()) != "\n" and line != "":
+            inFile.readline()
 
     outFile.close()
     inFile.close()         
