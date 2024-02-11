@@ -3,6 +3,8 @@ import os
 
 from enum import Enum
 
+from typing import TextIO
+
 
 class tagPairToken(Enum):
     LBRACK = 0
@@ -11,16 +13,22 @@ class tagPairToken(Enum):
     SYMBOL = 2
     STRING = 3
 
-class movetextToken(Enum):
-    LBRACE = 0
-    RBRACE = 1
 
-    MOVE_NUM = 2
-    MOVE = 3
+def seekSection(pgnFile: TextIO):
+    while (line := pgnFile.readline()) == "\n" or line == "":
+        if line == "":
+            return False
+    
+    return True
 
-    COMMAND = 4
-    STRING = 5
-        
+
+def extractTagPairs(pgnFile: TextIO):
+    tagPairs = ""
+
+    while (line := pgnFile.readline()) != "\n":
+        tagPairs += line
+
+    return tagPairs        
 
 def tokenizeTagPairs(tagPairs: str):
     tokens = []
@@ -33,7 +41,7 @@ def tokenizeTagPairs(tagPairs: str):
                 index += 1
             case "]":
                 tokens.append((tagPairToken.RBRACK, "]"))
-                index += 2
+                index += 1
             case "\"":
                 buf = ""
                 index += 1
@@ -45,7 +53,10 @@ def tokenizeTagPairs(tagPairs: str):
                 tokens.append((tagPairToken.STRING, buf))
                 index += 1
             case other:
-                if tagPairs[index].isalnum() or tagPairs[index] == "_":
+                if tagPairs[index] == " " or tagPairs[index] == "\n":
+                    index += 1
+
+                elif tagPairs[index].isalnum() or tagPairs[index] == "_":
                     buf = ""
 
                     while tagPairs[index].isalnum() or tagPairs[index] == "_":
@@ -53,51 +64,29 @@ def tokenizeTagPairs(tagPairs: str):
                         index += 1
                     
                     tokens.append((tagPairToken.SYMBOL, buf))
-                    index += 2
-                else:
                     index += 1
 
     return tokens
 
-
-def tokenizeMovetext(movetext: str):
-    tokens = []
-
+def parseTagPairs(tagPairTokens: list[tuple[tagPairToken, str]]):
+    if len(tagPairTokens) % 4 != 0:
+        return []
+    
+    tagPairs = []
+    
     index = 0
-    while index < len(movetext):
-        match movetext[index]:
-            case "{":
-                tokens.append((movetextToken.LBRACE, "{"))
-                index += 1
-            case "}":
-                tokens.append((movetextToken.RBRACE, "}"))
-                index += 1
-            case "[":
-                buf = ""
-                index += 2
+    while index < len(tagPairTokens):
+        if tagPairTokens[index][0] != tagPairToken.LBRACK or \
+        tagPairTokens[index + 1][0] != tagPairToken.SYMBOL or \
+        tagPairTokens[index + 2][0] != tagPairToken.STRING or \
+        tagPairTokens[index + 3][0] != tagPairToken.RBRACK:
+            return []
 
-                while movetext[index] != " ":
-                    buf += movetext[index]
-                    index += 1
-                
-                tokens.append((movetextToken.COMMAND, buf))
-                index += 1
-
-                while movetext[index] != "]":
-                    buf += movetext[index]
-                    index += 1
-
-                tokens.append((movetextToken.STRING, buf))
-                index += 1
-
-
-def extractTagPairs(pgnFile: __file__):
-    tagPairs = ""
-
-    while (line := pgnFile.readline()) != "\n":
-        tagPairs += line
+        tagPairs.append((tagPairTokens[index + 1][1], tagPairTokens[index + 2][1]))
+        index += 4
 
     return tagPairs
+        
 
 
 def main():
@@ -118,8 +107,11 @@ def main():
         sys.stderr.write("File not found. Exiting...\n")
         sys.exit(1)
 
-    tagPairs = extractTagPairs(inFile)
-    tagPairTokens = tokenizeTagPairs(tagPairs)
+    seekSection(inFile)
+
+    tagPairString = extractTagPairs(inFile)
+    tagPairTokens = tokenizeTagPairs(tagPairString)
+    tagPairs = parseTagPairs(tagPairTokens)
 
     inFile.close()
 
