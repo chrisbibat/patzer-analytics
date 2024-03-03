@@ -1,17 +1,11 @@
 import sys
 import os
 
-from enum import Enum
-
 from typing import TextIO
+import re
 
-
-class tagPairToken(Enum):
-    LBRACK = 0
-    RBRACK = 1
-
-    SYMBOL = 2
-    STRING = 3
+# Single tag pair
+tagPairRegex = re.compile(r"\[([A-Za-z_]+) \"(.+)\"\]")
 
 
 def seekSection(pgnFile: TextIO):
@@ -21,72 +15,17 @@ def seekSection(pgnFile: TextIO):
     
     return True
 
-
-def extractTagPairs(pgnFile: TextIO):
-    tagPairs = ""
+def extractSection(pgnFile: TextIO):
+    section = ""
 
     while (line := pgnFile.readline()) != "\n":
-        tagPairs += line
+        section += line
 
-    return tagPairs        
+    return section
 
-def tokenizeTagPairs(tagPairs: str):
-    tokens = []
 
-    index = 0
-    while index < len(tagPairs):
-        match tagPairs[index]:
-            case "[":
-                tokens.append((tagPairToken.LBRACK, "["))
-                index += 1
-            case "]":
-                tokens.append((tagPairToken.RBRACK, "]"))
-                index += 1
-            case "\"":
-                buf = ""
-                index += 1
-
-                while tagPairs[index] != "\"":
-                    buf += tagPairs[index]
-                    index += 1
-
-                tokens.append((tagPairToken.STRING, buf))
-                index += 1
-            case other:
-                if tagPairs[index] == " " or tagPairs[index] == "\n":
-                    index += 1
-
-                elif tagPairs[index].isalnum() or tagPairs[index] == "_":
-                    buf = ""
-
-                    while tagPairs[index].isalnum() or tagPairs[index] == "_":
-                        buf += tagPairs[index]
-                        index += 1
-                    
-                    tokens.append((tagPairToken.SYMBOL, buf))
-                    index += 1
-
-    return tokens
-
-def parseTagPairs(tagPairTokens: list[tuple[tagPairToken, str]]):
-    if len(tagPairTokens) % 4 != 0:
-        return []
-    
-    tagPairs = []
-    
-    index = 0
-    while index < len(tagPairTokens):
-        if tagPairTokens[index][0] != tagPairToken.LBRACK or \
-        tagPairTokens[index + 1][0] != tagPairToken.SYMBOL or \
-        tagPairTokens[index + 2][0] != tagPairToken.STRING or \
-        tagPairTokens[index + 3][0] != tagPairToken.RBRACK:
-            return []
-
-        tagPairs.append((tagPairTokens[index + 1][1], tagPairTokens[index + 2][1]))
-        index += 4
-
-    return tagPairs
-        
+def parseTagPairs(tagPairsStr: str):    
+    return tagPairRegex.findall(tagPairsStr)
 
 
 def main():
@@ -109,9 +48,8 @@ def main():
 
     seekSection(inFile)
 
-    tagPairString = extractTagPairs(inFile)
-    tagPairTokens = tokenizeTagPairs(tagPairString)
-    tagPairs = parseTagPairs(tagPairTokens)
+    tagPairsStr = extractSection(inFile)
+    tagPairs = parseTagPairs(tagPairsStr)
 
     inFile.close()
 
