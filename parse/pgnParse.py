@@ -1,3 +1,8 @@
+# PGN file resources:
+# https://en.wikipedia.org/wiki/Portable_Game_Notation
+# http://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm
+
+
 import sys
 import os
 
@@ -11,7 +16,7 @@ import re
 tagPairRegex = re.compile(r"\[([A-Za-z_]+) \"(.+)\"\]")
 
 # Single SAN move with Stockfish evaluation and no comments
-evalMoveRegex = re.compile(r"(\d+\.{1,3}) (O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h]?[1-8]?(?:\+|#)?) \{ \[%eval (\d+\.\d+)\] \}")
+evalMoveRegex = re.compile(r"(\d+\.{1,3}) (O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h]?[1-8]?(?:\+|#)?) \{ \[%eval (-?\d+\.\d+)\] \}")
 
 
 def peekLine(file: TextIO):
@@ -33,36 +38,11 @@ def nextSection(pgnFile: TextIO):
     return section
 
 
-def parseSection(section: bytes, regex: Pattern[str]):    
-    return regex.findall(section)
+def parseSection(section: str, regex: Pattern[str]):
+    sectionGroups = regex.findall(section)
 
+    # Convert groups from immulable tuples to mutable lists
+    for x in range(len(sectionGroups)):
+        sectionGroups[x] = list(sectionGroups[x])
 
-def main():
-    # parses at most 1 file (script name is sys.argv[0])
-    filePath = sys.argv[1]
-    filePathTail = os.path.basename(filePath).split(".", 2)
-
-    fileName = filePathTail[0]
-    fileExt = filePathTail[1]
-
-    # warn if file extension is not "pgn"
-    if fileExt != "pgn":
-        sys.stderr.write(fileName + " does not have the PGN file extension. Proceeding...\n")
-    
-    try:
-        inFile = open(filePath, "r")
-    except FileNotFoundError:
-        sys.stderr.write("File not found. Exiting...\n")
-        sys.exit(1)
-
-    while (section := nextSection(inFile)) != "":
-        tagPairs = parseSection(section, tagPairRegex)
-
-        section = nextSection(inFile)
-        movetext = parseSection(section, evalMoveRegex)
-
-    inFile.close()
-
-
-if __name__ == "__main__":
-    main()
+    return sectionGroups
