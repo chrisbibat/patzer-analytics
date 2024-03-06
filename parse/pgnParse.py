@@ -3,46 +3,81 @@
 # http://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm
 
 
-import sys
-import os
-
-from typing import TextIO
-from typing import Pattern
-
 import re
 
 
-# Single tag pair
-tagPairRegex = re.compile(r"\[([A-Za-z_]+) \"(.+)\"\]")
+tagPairRegex = r"\[([A-Za-z_]+) \"(.+)\"\]"
 
-# Single SAN move with Stockfish evaluation and no comments
-evalMoveRegex = re.compile(r"(\d+\.{1,3}) (O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h]?[1-8]?(?:\+|#)?) \{ \[%eval (-?\d+\.\d+)\] \}")
+movetextRegex = r"(\d+)\.{1,3}" + r" " \
+    r"(O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h]?[1-8]?(?:\+|#)?)" + r" " \
+    r"\{ \[%eval (-?\d+\.\d+)\] \}"
 
+pgnDateRegex = re.compile(r"\d{4}\.\d{2}\.\d{2}")
 
-def peekLine(file: TextIO):
-    pos = file.tell()
-    line = file.readline()
-
-    file.seek(pos)
-    return line
-
-def nextSection(pgnFile: TextIO):
-    section = ""
-
-    while peekLine(pgnFile) == "\n":
-        pgnFile.readline()
-
-    while (line := pgnFile.readline()) != "\n" and line != "":
-        section += line
-
-    return section
+moveDictKeys = \
+    ["move_num", "white_move", "eval_after_white", "black_move", "eval_after_black"]
 
 
-def parseSection(section: str, regex: Pattern[str]):
-    sectionGroups = regex.findall(section)
+def strIsInt(intStr: str):
+    try:
+        int(intStr)
+    except ValueError:
+        return False
+    
+    return True
 
-    # Convert groups from immulable tuples to mutable lists
-    for x in range(len(sectionGroups)):
-        sectionGroups[x] = list(sectionGroups[x])
+def strIsFloat(floatStr: str):
+    try:
+        float(floatStr)
+    except ValueError:
+        return False
+    
+    return True
 
-    return sectionGroups
+def strIsPgnDate(dateStr: str):
+    if pgnDateRegex.fullmatch(dateStr) == None:
+        return False
+    
+    return True
+
+def pgn2isoDate(dateStr: str):
+    return dateStr.replace(".", '-')
+
+
+def parseTagPairs(tagPairs: str):
+    pairs = list(map(list, re.findall(tagPairRegex, tagPairs)))
+
+    VAL = 1
+    for x in range(len(pairs)):
+        if strIsInt(pairs[x][VAL]):
+            pairs[x][VAL] = int(pairs[x][VAL])
+        elif strIsFloat(pairs[x][VAL]):
+            pairs[x][VAL] = float(pairs[x][VAL])
+        elif strIsPgnDate(pairs[x][VAL]):
+            pairs[x][VAL] = pgn2isoDate(pairs[x][VAL])
+
+    return dict(pairs)
+
+def parseMovetext(movetext: str):
+    moves = list(map(list, re.findall(movetextRegex, movetext)))
+
+    MOVE_NUM = 0
+    MOVE = 1
+    EVAL = 2
+
+    for x in range(len(moves)):
+        moves[x][MOVE_NUM] = int(moves[x][MOVE_NUM])
+        moves[x][EVAL] = float(moves[x][EVAL])
+
+    for x in reversed(range(len(moves))):
+        if x % 2 == 0:
+            pass
+        else:    
+            moves[x - 1].append(moves[x][MOVE])
+            moves[x - 1].append(moves[x][EVAL])
+            del moves[x]
+
+    for x in range(len(moves)):
+        moves[x] = dict(zip(moveDictKeys, moves[x]))
+
+    return moves

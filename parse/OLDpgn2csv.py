@@ -4,6 +4,19 @@ import os
 import csv
 import math
 
+#csvWriter = csv.writer(outFile)
+#
+    #for game in games:
+    #    for tagPair in game[TAG_PAIRS]:
+    #        csvWriter.writerow(tagPair)
+#
+    #    csvWriter.writerow([])  
+#
+    #    for move in game[MOVETEXT]:
+    #        csvWriter.writerow(move)
+#
+    #    csvWriter.writerow([])
+    #    csvWriter.writerow([])
 
 def parseTagPair(line: str):
     key = ""
