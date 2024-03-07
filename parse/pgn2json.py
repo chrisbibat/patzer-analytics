@@ -25,47 +25,65 @@ def nextSection(pgnFile: TextIO):
 
     return section
 
-def main():
-    SCRIPT_NAME = 0
-    IN_FILE_PATH = 1
 
-    inFilePath = sys.argv[IN_FILE_PATH]
-    inFileHead, inFileTail = os.path.split(inFilePath)
-    inFileName, inFileExt = os.path.splitext(inFileTail)
+def main():
+    IN_PATH = 1
+    OUT_PATH = 2
+
+    inPath = sys.argv[IN_PATH]
+    inPathHead, inPathTail = os.path.split(inPath)
+    inFileName, inFileExt = os.path.splitext(inPathTail)
+
+    if inPath == "":
+        print("No input file entered. Exiting...")
+        sys.exit(1)
+    elif inPathHead == "":
+        inPathHead = "."
     
     try:
-        inFile = open(inFilePath, "r")
+        inFile = open(inPathHead + "/" + inFileName + inFileExt, "r")
     except FileNotFoundError:
-        sys.stderr.write("File not found. Exiting...\n")
+        print("File not found. Exiting...")
         sys.exit(1)
 
     if inFileExt != ".pgn":
-        sys.stderr.write("Warning: " + inFileName + inFileExt + " is not labeled as a PGN file.\n")
+        print("Warning: " + inFileName + inFileExt + \
+            " is not labeled as a PGN file. Proceeding...")
+
+    outPath = sys.argv[OUT_PATH]
+    outPathHead, outPathTail = os.path.split(outPath)
+    outFileName, outFileExt = os.path.splitext(outPathTail)
+
+    if outFileExt != "":
+        print("pgn2json outputs a JSON file. " + \
+            "File extension \"" + outFileExt + "\" will be ignored...")
+        
+    if outFileName == "":
+        outFileName = inFileName
+    elif outPathHead == "":
+        outPathHead = "."
+    elif outPath == "":
+        outPathHead = inPathHead
+        outFileName = inFileName        
 
     try:
-        outFile = open(inFileName + ".json", "w", newline="")
+        outFile = open(outPathHead + "/" + outFileName + ".json", "w")
     except IOError as err:
-        sys.stderr.write(err + "\n" + "Exiting...\n")
+        print(err + "\n" + "Exiting...")
         sys.exit(1)
-
 
     games = []
     num_games = 0
     while peekLine(inFile) != "":
         tagPairs = nextSection(inFile)
-        tagPairs = parseTagPairs(tagPairs)
-
         movetext = nextSection(inFile)
-        movetext = parseMovetext(movetext)
 
-        game = {
-            "tag_pairs": tagPairs,
-            "moves": movetext
-        }
+        game = parseGame(tagPairs, movetext)
 
         games.append(game)
         num_games += 1
 
+    games = {"game_count": num_games, "games": games}
 
     JSONgames = js.dumps(games)
     outFile.write(JSONgames)

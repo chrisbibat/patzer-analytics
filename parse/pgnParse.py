@@ -2,7 +2,6 @@
 # https://en.wikipedia.org/wiki/Portable_Game_Notation
 # http://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm
 
-
 import re
 
 
@@ -12,10 +11,10 @@ movetextRegex = r"(\d+)\.{1,3}" + r" " \
     r"(O-O(?:-O)?|[NBRQK]?[a-h]?[1-8]?x?[a-h]?[1-8]?(?:\+|#)?)" + r" " \
     r"\{ \[%eval (-?\d+\.\d+)\] \}"
 
-pgnDateRegex = re.compile(r"\d{4}\.\d{2}\.\d{2}")
+pgnDateRegex = r"\d{4}\.\d{2}\.\d{2}"
 
 moveDictKeys = \
-    ["move_num", "white_move", "eval_after_white", "black_move", "eval_after_black"]
+    ["move_numbers", "white_move", "eval_after_white", "black_move", "eval_after_black"]
 
 
 def strIsInt(intStr: str):
@@ -35,7 +34,7 @@ def strIsFloat(floatStr: str):
     return True
 
 def strIsPgnDate(dateStr: str):
-    if pgnDateRegex.fullmatch(dateStr) == None:
+    if re.fullmatch(pgnDateRegex, dateStr) == None:
         return False
     
     return True
@@ -81,3 +80,10 @@ def parseMovetext(movetext: str):
         moves[x] = dict(zip(moveDictKeys, moves[x]))
 
     return moves
+
+def parseGame(tagPairs: str, movetext: str):
+    tagPairs = parseTagPairs(tagPairs)
+    movetext = parseMovetext(movetext)
+
+    game = {"tag_pairs": tagPairs, "moves": movetext}
+    return game
