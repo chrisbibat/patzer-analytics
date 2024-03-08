@@ -46,30 +46,27 @@ def main():
         print("File not found. Exiting...")
         sys.exit(1)
 
-    if inFileExt != ".pgn":
-        print("Warning: " + inFileName + inFileExt + \
-            " is not labeled as a PGN file. Proceeding...")
-
-    outPath = sys.argv[OUT_PATH]
-    outPathHead, outPathTail = os.path.split(outPath)
-    outFileName, outFileExt = os.path.splitext(outPathTail)
-
-    if outFileExt != "":
-        print("pgn2json outputs a JSON file. " + \
-            "File extension \"" + outFileExt + "\" will be ignored...")
-        
-    if outFileName == "":
-        outFileName = inFileName
-    elif outPathHead == "":
-        outPathHead = "."
-    elif outPath == "":
+    if len(sys.argv) == 2:
         outPathHead = inPathHead
-        outFileName = inFileName        
+        outFileName = inFileName
+    else:
+        outPath = sys.argv[OUT_PATH]
+        outPathHead, outPathTail = os.path.split(outPath)
+        outFileName, outFileExt = os.path.splitext(outPathTail)
+
+        if outFileExt != "":
+            print("pgn2csv outputs a CSV file. " + \
+                "File extension \"" + outFileExt + "\" will be ignored...")
+            
+        if outFileName == "":
+            outFileName = inFileName
+        elif outPathHead == "":
+            outPathHead = "."        
 
     try:
         outFile = open(outPathHead + "/" + outFileName + ".json", "w")
     except IOError as err:
-        print(err + "\n" + "Exiting...")
+        print(str(err) + " Exiting...")
         sys.exit(1)
 
     games = []
