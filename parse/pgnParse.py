@@ -2,6 +2,7 @@
 # https://en.wikipedia.org/wiki/Portable_Game_Notation
 # http://www.saremba.de/chessgml/standards/pgn/pgn-complete.htm
 
+
 import re
 
 
@@ -13,8 +14,15 @@ movetextRegex = r"(\d+)\.{1,3}" + r" " \
 
 pgnDateRegex = r"\d{4}\.\d{2}\.\d{2}"
 
-moveDictKeys = \
-    ["move_numbers", "white_move", "eval_after_white", "black_move", "eval_after_black"]
+moveKeys = ["move_number",
+    "white_move", "eval_after_white", "white_centipawns", "white_win_percent", "white_accuracy_percent",
+    "black_move", "eval_after_black", "black_centipawns", "black_win_percent", "black_accuracy_percent"
+]
+
+gameDictKeys = ["tag_pairs", "moves",
+    "white_game_accuracy_percent", "white_game_elo",
+    "black_game_accuracy_percent", "black_game_elo"
+]
 
 
 def strIsInt(intStr: str):
@@ -47,15 +55,15 @@ def parseTagPairs(tagPairs: str):
     pairs = list(map(list, re.findall(tagPairRegex, tagPairs)))
 
     VAL = 1
-    for x in range(len(pairs)):
-        if strIsInt(pairs[x][VAL]):
-            pairs[x][VAL] = int(pairs[x][VAL])
-        elif strIsFloat(pairs[x][VAL]):
-            pairs[x][VAL] = float(pairs[x][VAL])
-        elif strIsPgnDate(pairs[x][VAL]):
-            pairs[x][VAL] = pgn2isoDate(pairs[x][VAL])
+    for pair in pairs:
+        if strIsInt(pair[VAL]):
+            pair[VAL] = int(pair[VAL])
+        elif strIsFloat(pair[VAL]):
+            pair[VAL] = float(pair[VAL])
+        elif strIsPgnDate(pair[VAL]):
+            pair[VAL] = pgn2isoDate(pair[VAL])
 
-    return dict(pairs)
+    return pairs
 
 def parseMovetext(movetext: str):
     moves = list(map(list, re.findall(movetextRegex, movetext)))
@@ -64,9 +72,10 @@ def parseMovetext(movetext: str):
     MOVE = 1
     EVAL = 2
 
-    for x in range(len(moves)):
-        moves[x][MOVE_NUM] = int(moves[x][MOVE_NUM])
-        moves[x][EVAL] = float(moves[x][EVAL])
+    moves = [
+        [int(move[MOVE_NUM]), move[MOVE], float(move[EVAL])] 
+        for move in moves
+    ]
 
     for x in reversed(range(len(moves))):
         if x % 2 == 0:
@@ -76,14 +85,4 @@ def parseMovetext(movetext: str):
             moves[x - 1].append(moves[x][EVAL])
             del moves[x]
 
-    for x in range(len(moves)):
-        moves[x] = dict(zip(moveDictKeys, moves[x]))
-
     return moves
-
-def parseGame(tagPairs: str, movetext: str):
-    tagPairs = parseTagPairs(tagPairs)
-    movetext = parseMovetext(movetext)
-
-    game = {"tag_pairs": tagPairs, "moves": movetext}
-    return game

@@ -1,4 +1,5 @@
 from pgnParse import *
+from pgnCalc import *
 
 import sys
 import os
@@ -24,6 +25,19 @@ def nextSection(pgnFile: TextIO):
         section += line
 
     return section
+
+
+def gameList2dict(game: list):
+    TAG_PAIRS = 0
+    MOVES = 1
+    
+    pairsDict = dict(game[TAG_PAIRS])
+    moveDicts = [dict(zip(moveKeys, move)) for move in game[MOVES]]
+    
+    game[TAG_PAIRS] = pairsDict
+    game[MOVES] = moveDicts
+    
+    return dict(zip(gameDictKeys, game))
 
 
 def main():
@@ -70,17 +84,25 @@ def main():
         sys.exit(1)
 
     games = []
-    num_games = 0
     while peekLine(inFile) != "":
-        tagPairs = nextSection(inFile)
+        tagPairText = nextSection(inFile)
+        tagPairs = parseTagPairs(tagPairText)
+
         movetext = nextSection(inFile)
+        moves = parseMovetext(movetext)
 
-        game = parseGame(tagPairs, movetext)
+        evals2centipawns(moves)
+        calcWinPercents(moves)
+        calcAccPercents(moves)
 
+        whiteGameAccPercent, blackGameAccPercent = calcGameAccPercents(moves)
+        whiteGameELO, blackGameELO = calcGameELOs(tagPairs, whiteGameAccPercent, blackGameAccPercent)
+
+        game = [tagPairs, moves,
+            whiteGameAccPercent, whiteGameELO, blackGameAccPercent, blackGameELO]
+
+        game = gameList2dict(game)        
         games.append(game)
-        num_games += 1
-
-    games = {"game_count": num_games, "games": games}
 
     JSONgames = js.dumps(games)
     outFile.write(JSONgames)
