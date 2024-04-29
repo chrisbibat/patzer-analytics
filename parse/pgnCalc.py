@@ -1,16 +1,11 @@
 import math
 
 
-# What to do about overall accuracy?
-# Do we want to calculate overall accuracy for an arbitrary selection of games?
-# Calculate in app because we have access to all games?
-
-
 def clamp(x, minX, maxX):
     return max(min(x, maxX), minX)
 
 
-def evals2centipawns(moves: list):
+def evals2cntpwns(moves: list):
     EVAL_AFTER_WHITE = 2
     EVAL_AFTER_BLACK = 4
     for move in moves:  
@@ -22,7 +17,7 @@ def evals2centipawns(moves: list):
 
         move.insert(EVAL_AFTER_WHITE + 1, whiteCentipawns)
 
-def calcWinPercents(moves: list):
+def calcWinPcnts(moves: list):
     WHITE_CENTIPAWNS = 3
     BLACK_CENTIPAWNS = 6
 
@@ -38,7 +33,7 @@ def calcWinPercents(moves: list):
 
         move.insert(WHITE_CENTIPAWNS + 1, whiteWinPercent)        
 
-def calcAccPercents(moves: list):
+def calcMoveAccs(moves: list):
     WHITE_WIN_PERCENT = 4
     BLACK_WIN_PERCENT = 8
 
@@ -62,7 +57,7 @@ def calcAccPercents(moves: list):
         move.insert(WHITE_WIN_PERCENT + 1, whiteAccPercent)
 
 
-def calcGameAccPercents(moves: list):
+def calcGameAccs(moves: list):
     whiteAccPercentSum = 0
     num_white_moves = 0
     blackAccPercentSum = 0    
@@ -100,6 +95,10 @@ def calcGameELOs(tagPairs: list, whiteGameAccPercent: float, blackGameAccPercent
 
     return \
         round(whiteELO * (whiteGameAccPercent / 100)), round(blackELO * (blackGameAccPercent / 100))
+
+
+def calcGamePhases(moves: list):
+    pass
 
 
 #def calcCentipawnChanges(moves: list):
