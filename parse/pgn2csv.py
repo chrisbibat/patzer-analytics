@@ -22,8 +22,7 @@ gameCols = [
 moveCols = [
     "gameId", "moveNum",
     "whiteMove", "whiteMoveEval", "whiteCntpwns", "whiteWinPcnt", "whiteMoveAcc",
-    "blackMove", "blackMoveEval", "blackCntpwns", "blackWinPcnt", "blackMoveAcc",
-    "gamePhase"
+    "blackMove", "blackMoveEval", "blackCntpwns", "blackWinPcnt", "blackMoveAcc"
 ]
 
 
