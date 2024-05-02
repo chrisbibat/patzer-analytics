@@ -1,4 +1,4 @@
-gameId,moveNum,whiteMove,whiteMoveEval,whiteCntpwns,whiteWinPcnt,whiteMoveAcc,blackMove,blackMoveEval,blackCntpwns,blackWinPcnt,blackMoveAcc,gamePhase
+gameId,moveNum,whiteMove,whiteMoveEval,whiteCntpwns,whiteWinPcnt,whiteMoveAcc,blackMove,blackMoveEval,blackCntpwns,blackWinPcnt,blackMoveAcc
 R1UQlCYS,1,e4,0.2,20,51.84,100,c5,0.33,-33,46.97,94.79
 R1UQlCYS,2,Nf3,0.17,17,51.56,93.6,d6,0.0,0,50.0,100
 R1UQlCYS,3,d4,0.25,25,52.3,100,cxd4,0.13,-13,48.8,100
