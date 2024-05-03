@@ -8,6 +8,24 @@ import csv
 from typing import TextIO
 
 
+gameIdRegex = r"https://lichess.org/([\w-]{8})"
+
+gameCols = [
+    "gameId", "event", "site", "date",
+    "white", "black", "result",
+    "utcDate", "utcTime",
+    "whiteElo", "blackElo", "whiteRatingDiff", "blackRatingDiff",
+    "variant", "timeControl", "eco", "opening", "termination",
+    "whiteGameAcc", "blackGameAcc", "whiteGameElo", "blackGameElo"
+]
+
+moveCols = [
+    "gameId", "moveNum",
+    "whiteMove", "whiteMoveEval", "whiteCntpwns", "whiteWinPcnt", "whiteMoveAcc",
+    "blackMove", "blackMoveEval", "blackCntpwns", "blackWinPcnt", "blackMoveAcc"
+]
+
+
 def peekLine(file: TextIO):
     pos = file.tell()
     line = file.readline()
@@ -65,12 +83,18 @@ def main():
             outPathHead = "."        
 
     try:
-        outFile = open(outPathHead + "/" + outFileName + ".csv", "w", newline="")
+        gamesOutFile = open(outPathHead + "/" + outFileName + "_games" + ".csv", "w", newline="")
+        movesOutFile = open(outPathHead + "/" + outFileName + "_moves" + ".csv", "w", newline="")
     except IOError as err:
         print(str(err) + " Exiting...")
         sys.exit(1)
 
-    games = []
+    gameRows = []
+    moveRows = []
+
+    gameRows.append(gameCols)
+    moveRows.append(moveCols)
+
     while peekLine(inFile) != "":
         tagPairText = nextSection(inFile)
         tagPairs = parseTagPairs(tagPairText)
@@ -78,53 +102,39 @@ def main():
         movetext = nextSection(inFile)
         moves = parseMovetext(movetext)
 
-        evals2centipawns(moves)
-        calcWinPercents(moves)
-        calcAccPercents(moves)
+        evals2cntpwns(moves)
+        calcWinPcnts(moves)
+        calcMoveAccs(moves)
+        calcGamePhases(moves)
 
-        whiteGameAccPercent, blackGameAccPercent = calcGameAccPercents(moves)
-        whiteGameELO, blackGameELO = calcGameELOs(tagPairs, whiteGameAccPercent, blackGameAccPercent)
+        whiteGameAcc, blackGameAcc = calcGameAccs(moves)
+        whiteGameELO, blackGameELO = calcGameELOs(tagPairs, whiteGameAcc, blackGameAcc)
 
-        game = [tagPairs, moves,
-            whiteGameAccPercent, whiteGameELO, blackGameAccPercent, blackGameELO]
+        gameId = re.search(gameIdRegex, tagPairText).group(1)
 
-        games.append(game)
+        tagPairVals = [pair[1] for pair in tagPairs]        
+
+        gameRows.append(
+            [gameId] +
+            tagPairVals +
+            [whiteGameAcc, blackGameAcc, whiteGameELO, blackGameELO]
+        )
+
+        for move in moves:
+            moveRows.append([gameId] + move)
 
 
-    csvWriter = csv.writer(outFile)
+    gamesCsvWriter = csv.writer(gamesOutFile)
+    movesCsvWriter = csv.writer(movesOutFile)
 
-    blackMoveIndex = moveKeys.index("black_move")
-    moveKeys.insert(blackMoveIndex, "")
+    for gameRow in gameRows:
+        gamesCsvWriter.writerow(gameRow)
+    
+    for moveRow in moveRows:
+        movesCsvWriter.writerow(moveRow)
 
-    TAG_PAIRS = 0
-    MOVES = 1
-    WHITE_GAME_ACC_PERCENT = 2
-    WHITE_GAME_ELO = 3
-    BLACK_GAME_ACC_PERCENT = 4
-    BLACK_GAME_ELO = 5
-    for game in games:
-        for tagPair in game[TAG_PAIRS]:
-            csvWriter.writerow(tagPair)
-
-        csvWriter.writerow([])
-        
-        csvWriter.writerow(moveKeys)
-
-        for move in game[MOVES]:
-            move.insert(blackMoveIndex, "")
-            csvWriter.writerow(move)
-
-        csvWriter.writerow([])
-
-        csvWriter.writerow(["white_game_accuracy_percent", game[WHITE_GAME_ACC_PERCENT]])
-        csvWriter.writerow(["white_game_elo", game[WHITE_GAME_ELO]])
-        csvWriter.writerow(["black_game_accuracy_percent", game[BLACK_GAME_ACC_PERCENT]])
-        csvWriter.writerow(["black_game_elo", game[BLACK_GAME_ELO]])
-
-        csvWriter.writerow([])
-        csvWriter.writerow([])
-
-    outFile.close()
+    movesOutFile.close()
+    gamesOutFile.close()
     inFile.close()
 
 
