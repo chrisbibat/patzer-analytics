@@ -112,7 +112,18 @@ def main():
 
         gameId = re.search(gameIdRegex, tagPairText).group(1)
 
-        tagPairVals = [pair[1] for pair in tagPairs]        
+        tagPairVals = [pair[1] for pair in tagPairs]
+
+        # adding empty values to halfmoves for csv to be accepted into postgres
+        if len(moves) > 1:
+            moveLen = len(moves[0])
+
+            if len(moves[len(moves) - 1]) < moveLen:
+                moves[len(moves) - 1] += [None] * (moveLen // 2)
+
+        elif len(moves) == 1:
+            if len(moves[len(moves) - 1]) < moveLen:
+                moves[0] += [None] * (moveLen // 2)   
 
         gameRows.append(
             [gameId] +
