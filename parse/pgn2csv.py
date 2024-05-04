@@ -1,29 +1,14 @@
+from paDefs import *
+
 from pgnParse import *
 from pgnCalc import *
 
 import sys
 import os
+import time
 
 import csv
 from typing import TextIO
-
-
-gameIdRegex = r"https://lichess.org/([\w-]{8})"
-
-gameCols = [
-    "gameId", "event", "site", "date",
-    "white", "black", "result",
-    "utcDate", "utcTime",
-    "whiteElo", "blackElo", "whiteRatingDiff", "blackRatingDiff",
-    "variant", "timeControl", "eco", "opening", "termination",
-    "whiteGameAcc", "blackGameAcc", "whiteGameElo", "blackGameElo"
-]
-
-moveCols = [
-    "gameId", "moveNum",
-    "whiteMove", "whiteMoveEval", "whiteCntpwns", "whiteWinPcnt", "whiteMoveAcc",
-    "blackMove", "blackMoveEval", "blackCntpwns", "blackWinPcnt", "blackMoveAcc"
-]
 
 
 def peekLine(file: TextIO):
@@ -46,6 +31,8 @@ def nextSection(pgnFile: TextIO):
 
 
 def main():
+    global stockfish
+
     IN_PATH = 1
     OUT_PATH = 2
 
@@ -89,78 +76,90 @@ def main():
         print(str(err) + " Exiting...")
         sys.exit(1)
 
-    gameRows = []
-    moveRows = []
 
-    gameRows.append(gameCols)
-    moveRows.append(moveCols)
+    gamesTable = [gamesTableHeader]
+    movesTable = [movesTableHeader]
 
-    while peekLine(inFile) != "":
-        tagPairText = nextSection(inFile)
-        tagPairs = parseTagPairs(tagPairText)
+    currGame = 1
+    startTime = time.time()
+    while (tagPairText := nextSection(inFile)) != "":
+        sys.stdout.write("Processing game " + str(currGame) + "... ")
+        gameStartTime = time.time()
 
+        gameId = re.search(gameIdRegex, tagPairText).group(1) # Group 0 is entire match, group 1 is first group
+        tagPairs = parseTagPairs(tagPairText)        
+        
         movetext = nextSection(inFile)
-        moves = parseMovetext(movetext)
+        moveNums, halfmoves = parseMovetext(movetext)
 
-        evals2cntpwns(moves)
-        calcWinPcnts(moves)
-        calcMoveAccs(moves)
-        calcGamePhases(moves)
+        cntpwnEvals = calcCntpwnEvals(halfmoves)
+        winPcnts = calcWinPcnts(cntpwnEvals)
+        halfmoveAccs = calcHalfmoveAccs(winPcnts)
 
-        whiteGameAcc, blackGameAcc = calcGameAccs(moves)
-        whiteGameELO, blackGameELO = calcGameELOs(tagPairs, whiteGameAcc, blackGameAcc)
+        whiteGameAcc, blackGameAcc = calcGameAccs(halfmoveAccs)
 
-        gameId = re.search(gameIdRegex, tagPairText).group(1)
+        tagPairKeys = [tagPair[tagPairIdx.KEY.value] for tagPair in tagPairs]
+        tagPairVals = [tagPair[tagPairIdx.VAL.value] for tagPair in tagPairs]
 
-        tagPairVals = [pair[1] for pair in tagPairs]
-
-        # adding empty values to halfmoves for csv to be accepted into postgres
-        if len(moves) > 1:
-            moveLen = len(moves[0])
-
-            if len(moves[len(moves) - 1]) < moveLen:
-                moves[len(moves) - 1] += [None] * (moveLen // 2)
-
-        elif len(moves) == 1:
-            if len(moves[len(moves) - 1]) < moveLen:
-                moves[0] += [None] * (moveLen // 2)   
-
-        gameRows.append(
-            [gameId] +
-            tagPairVals +
-            [whiteGameAcc, blackGameAcc, whiteGameELO, blackGameELO]
+        whiteGameELO, blackGameELO = calcGameELOs(
+            tagPairVals[tagPairKeys.index("WhiteElo")],
+            tagPairVals[tagPairKeys.index("BlackElo")],
+            whiteGameAcc, blackGameAcc
+        )
+        
+        gamesTable.append(
+            [gameId] + tagPairVals +
+            [whiteGameAcc, blackGameAcc,
+            whiteGameELO, blackGameELO]
         )
 
-        for move in moves:
-            moveRows.append([gameId] + move)
+        for x in range(len(moveNums)):
+            movesTable.append(
+                [gameId] + [moveNums[x],
+                halfmoves[x + x],
+                cntpwnEvals[x + x],
+                winPcnts[x + x],
+                halfmoveAccs[x + x]]
+            )
+
+            if x + x + 1 < len(halfmoves):
+                movesTable[len(movesTable) - 1] += [
+                    halfmoves[x + x + 1],
+                    cntpwnEvals[x + x + 1],
+                    winPcnts[x + x + 1],
+                    halfmoveAccs[x + x + 1]
+                ]
+            else:
+                movesTable[len(movesTable) - 1] += [None, None, None, None]
+
+
+        gameEndTime = time.time()
+        print("Done in " + str(round(gameEndTime - gameStartTime, 2)) + " seconds.")
+
+        currGame += 1
+
+
+    endTime = time.time()
+    print("Processed " + str(currGame - 1) + " games in " + str(round(endTime - startTime, 2)) + " seconds.")
 
 
     gamesCsvWriter = csv.writer(gamesOutFile)
     movesCsvWriter = csv.writer(movesOutFile)
 
-    for gameRow in gameRows:
+    for gameRow in gamesTable:
         gamesCsvWriter.writerow(gameRow)
     
-    for moveRow in moveRows:
+    for moveRow in movesTable:
         movesCsvWriter.writerow(moveRow)
+
+    
+    stockfishBinConf.close()
 
     movesOutFile.close()
     gamesOutFile.close()
+
     inFile.close()
 
 
 if __name__ == "__main__":
     main()
-
-
-#def gameList2dict(game: list):
-#    TAG_PAIRS = 0
-#    MOVES = 1
-#    
-#    pairsDict = dict(game[TAG_PAIRS])
-#    moveDicts = [dict(zip(moveKeys, move)) for move in game[MOVES]]
-#    
-#    game[TAG_PAIRS] = pairsDict
-#    game[MOVES] = moveDicts
-#    
-#    return dict(zip(gameKeys, game))

@@ -1,5 +1,9 @@
-# Python binary directory
+# Python
 __pycache__
+.venv
 
 # VSCode directory
 .vscode
+
+# Local Stockfish path
+stockfishBin.conf
