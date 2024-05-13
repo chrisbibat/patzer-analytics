@@ -58,10 +58,8 @@ gamesTableHeader = [
 
 movesTableHeader = [
     "gameId", "moveNum",
-    "whiteMove", "blackMove",
-    "whiteCntpwns", "blackCntpwns",
-    "whiteWinPcnt", "blackWinPcnt",
-    "whiteMoveAcc", "blackMoveAcc"
+    "whiteMove", "whiteCntpwns", "whiteWinPcnt", "whiteMoveAcc",
+    "blackMove", "blackCntpwns", "blackWinPcnt", "blackMoveAcc"
 ]
 
 

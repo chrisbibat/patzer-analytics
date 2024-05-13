@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS games(
-	gameId VARCHAR PRIMARY KEY,
+	id VARCHAR PRIMARY KEY,
 	event VARCHAR,
 	site VARCHAR,
 	date DATE,
@@ -19,21 +19,19 @@ CREATE TABLE IF NOT EXISTS games(
 	termination VARCHAR,
 	whiteGameAcc NUMERIC,
 	blackGameAcc NUMERIC,
-	whiteGameELO SMALLINT,	
-	blackGameELO SMALLINT
+	whiteGameElo SMALLINT,	
+	blackGameElo SMALLINT
 );
 
 CREATE TABLE IF NOT EXISTS moves(
-	gameId VARCHAR REFERENCES games(gameId),
+	gameId VARCHAR REFERENCES games(id),
 	moveNum SMALLINT,
 	whiteMove VARCHAR,
-	whiteMoveEval NUMERIC,
 	whiteCntpwns SMALLINT,
 	whiteWinPcnt NUMERIC,
 	whiteMoveAcc NUMERIC,
-	blackMove VARCHAR,
-	blackMoveEval NUMERIC,
-	blackCntpwns SMALLINT,
-	blackWinPcnt NUMERIC,
+	blackMove VARCHAR,	
+	blackCntpwns SMALLINT,	
+	blackWinPcnt NUMERIC,	
 	blackMoveAcc NUMERIC	
 );

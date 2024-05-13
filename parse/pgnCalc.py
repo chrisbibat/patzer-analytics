@@ -15,7 +15,7 @@ def calcCntpwnEvals(halfmoves: list):
 
     board = chess.Board()
     for x in range(len(halfmoves)):        
-        halfmoveLan = str(board.push_san(halfmoves[x]))
+        board.push_san(halfmoves[x])
         stockfish.set_fen_position(board.fen())
         cntpwnEval = list(stockfish.get_evaluation().values())[1]
 
