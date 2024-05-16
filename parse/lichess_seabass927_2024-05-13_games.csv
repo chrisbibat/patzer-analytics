@@ -1,0 +1,11 @@
+id,event,site,date,white,black,result,utcDate,utcTime,whiteElo,blackElo,whiteRatingDiff,blackRatingDiff,variant,timeControl,eco,opening,termination,whiteGameAcc,blackGameAcc,whiteGameElo,blackGameElo
+ViGKjiDv,Rated blitz game,https://lichess.org/ViGKjiDv,2024-05-13,zlatnakisa33,seabass927,0-1,2024-05-13,02:28:49,2363,2222,-8,8,Standard,180+0,B70,Sicilian Defense: Dragon Variation,Normal,91.98,93.77,2173,2084
+6kSYld5p,Rated blitz game,https://lichess.org/6kSYld5p,2024-05-13,seabass927,UmarKosimov,1/2-1/2,2024-05-13,02:25:01,2223,2153,-1,1,Standard,180+0,C41,Philidor Defense: Exchange Variation,Normal,87.07,86.29,1936,1858
+or9fcAgy,Rated blitz game,https://lichess.org/or9fcAgy,2024-05-13,GorbachevAnton,seabass927,1-0,2024-05-13,02:23:28,2165,2230,10,-7,Standard,180+0,A00,Van't Kruijs Opening,Normal,90.79,87.76,1966,1957
+gBP5iSPo,Rated blitz game,https://lichess.org/gBP5iSPo,2024-05-13,seabass927,avdovic,1-0,2024-05-13,00:38:06,2223,2249,7,-6,Standard,180+0,B18,"Caro-Kann Defense: Classical Variation, Main Line",Time forfeit,92.52,91.12,2057,2049
+5sT1vnFI,Rated blitz game,https://lichess.org/5sT1vnFI,2024-05-12,seabass927,hmadh00777,1-0,2024-05-12,21:27:05,2218,2200,5,-5,Standard,180+0,B06,Modern Defense,Normal,86.78,83.78,1925,1843
+zluQc1T9,Rated blitz game,https://lichess.org/zluQc1T9,2024-05-12,justtalanted,seabass927,0-1,2024-05-12,20:58:35,2159,2213,-5,5,Standard,180+0,A56,Benoni Defense,Normal,78.15,88.54,1687,1959
+yyTHb7ki,Rated blitz game,https://lichess.org/yyTHb7ki,2024-05-12,seabass927,Jotun11,0-1,2024-05-12,19:55:26,2218,2282,-5,4,Standard,180+0,C03,"French Defense: Tarrasch Variation, Guimard Defense",Normal,89.06,91.96,1975,2099
+ip7ywRmc,Rated blitz game,https://lichess.org/ip7ywRmc,2024-05-12,miroxy19,seabass927,1-0,2024-05-12,19:49:56,2246,2223,5,-5,Standard,180+0,B50,Sicilian Defense: Modern Variations,Normal,89.43,87.09,2009,1936
+8WxxTxM4,Rated blitz game,https://lichess.org/8WxxTxM4,2024-05-12,ritokis,seabass927,1/2-1/2,2024-05-12,18:34:53,2220,2223,0,0,Standard,180+0,B52,"Sicilian Defense: Moscow Variation, Main Line",Normal,86.71,84.72,1925,1883
+hFZZoKKK,Rated blitz game,https://lichess.org/hFZZoKKK,2024-05-12,seabass927,Simi91,0-1,2024-05-12,18:31:53,2229,2223,-6,6,Standard,180+0,B01,Scandinavian Defense: Gubinsky-Melts Defense,Normal,91.59,94.66,2042,2104
