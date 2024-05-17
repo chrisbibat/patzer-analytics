@@ -13,13 +13,13 @@ app.use(express.json());
 
 app.get("/api/v1/games", async(req, res) => {
     try {
-        const query = await db.query("SELECT * FROM games");
+        const ret = await db.query("SELECT * FROM games");
 
         res.status(200).json({
             status: "success",
-            numRows: query.rows.length,
+            numRows: ret.rows.length,
             data: {
-                games: query.rows
+                games: ret.rows
             }
         });
     } catch(err) {console.log(err)}    
