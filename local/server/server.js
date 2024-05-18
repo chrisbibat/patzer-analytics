@@ -1,14 +1,12 @@
-require("dotenv").config()
+require("dotenv").config();
 
 const express = require("express");
+const cors = require("cors");
 const db = require("./db");
-
-const morgan = require("morgan");
 
 const app = express();
 
-
-app.use(morgan("dev"));
+app.use(cors());
 app.use(express.json());
 
 app.get("/api/v1/games", async(req, res) => {
@@ -22,7 +20,7 @@ app.get("/api/v1/games", async(req, res) => {
                 games: ret.rows
             }
         });
-    } catch(err) {console.log(err)}    
+    } catch(err) {console.log(err)}
 });
 
 const port = process.env.LOCAL_PORT || 3003;
