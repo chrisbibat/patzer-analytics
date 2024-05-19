@@ -1,11 +1,11 @@
 import React, {useState, useEffect} from "react";
 
-const Overview = (props) => {
+const Elo = (props) => {
     const [data, setData] = useState([]);
 
     const fetchData = async () => {
         try {
-            const res = await fetch("http://localhost:3000/api/v1/games");
+            const res = await fetch("http://localhost:3000/api/v1/elo");
             const resObj = await res.json();
             setData(resObj.data.games);
         } catch(err) {
@@ -19,9 +19,10 @@ const Overview = (props) => {
 
     return(
         <div>
-            <h1>Overview</h1>
+            <h1>Overview for {data[0].player}</h1>
+            <p>Performance ELO: {data[0].colorelo}</p>
         </div>
     );
 };
 
-export default Overview;
+export default Elo;

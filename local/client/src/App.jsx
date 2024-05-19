@@ -1,7 +1,7 @@
 import React from "react";
 import {BrowserRouter as Router, Routes, Route} from "react-router-dom";
 
-import Overview from "./routes/Overview";
+import Elo from "./routes/Elo";
 
 
 const App = () => {
@@ -9,7 +9,7 @@ const App = () => {
         <div>
             <Router>
                 <Routes>
-                    <Route path="/" element={<Overview/>}/>
+                    <Route path="/" element={<Elo/>}/>
                 </Routes>
             </Router>
         </div>

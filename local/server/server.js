@@ -10,9 +10,25 @@ App.use(cors());
 App.use(express.json());
 
 
-App.get("/api/v1/games", async(req, res) => {
+App.get("/api/v1/elo", async(req, res) => {
     try {
-        const ret = await db.query("SELECT * FROM games");
+        const ret = await db.query(" \
+            SELECT t.player, ROUND(AVG(t.colorelo), 2) as colorelo \
+            FROM( \
+                SELECT \
+                    white as player, \
+                    whitegameelo as colorelo \
+                FROM games \
+                WHERE white = 'seabass927' \
+                UNION \
+                SELECT \
+                    black as player, \
+                    blackgameelo as colorelo \
+                FROM games \
+                WHERE black = 'seabass927' \
+            ) as t \
+            GROUP BY t.player; \
+        ");
 
         res.status(200).json({
             status: "success",
