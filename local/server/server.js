@@ -4,12 +4,13 @@ const express = require("express");
 const cors = require("cors");
 const db = require("./db");
 
-const app = express();
+const App = express();
 
-app.use(cors());
-app.use(express.json());
+App.use(cors());
+App.use(express.json());
 
-app.get("/api/v1/games", async(req, res) => {
+
+App.get("/api/v1/games", async(req, res) => {
     try {
         const ret = await db.query("SELECT * FROM games");
 
@@ -20,10 +21,12 @@ app.get("/api/v1/games", async(req, res) => {
                 games: ret.rows
             }
         });
-    } catch(err) {console.log(err)}
+    } catch(err) {
+        console.log(err);
+    }
 });
 
 const port = process.env.LOCAL_PORT || 3003;
-app.listen(port, () => {
+App.listen(port, () => {
     console.log(`Server has started and is listening on port ${port}...`);
 });

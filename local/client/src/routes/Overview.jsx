@@ -1,18 +1,19 @@
-import React, {useContext, useEffect} from "react";
-import DataFetcher from "../api/DataFetcher";
-import { DataContext } from "../context/DataContext";
-
+import React, {useState, useEffect} from "react";
 
 const Overview = (props) => {
-    const {data, setData} = useContext(DataContext)
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const res = await DataFetcher.get("/games");
-                setData(res.data.data.games);
-            } catch(err) {}
-        };
-        
+    const [data, setData] = useState([]);
+
+    const fetchData = async () => {
+        try {
+            const res = await fetch("http://localhost:3000/api/v1/games");
+            const resObj = await res.json();
+            setData(resObj.data.games);
+        } catch(err) {
+            console.log(err);
+        }
+    };
+
+    useEffect(() => {        
         fetchData();
     }, []);
 
