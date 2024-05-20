@@ -1,7 +1,7 @@
 import React, {useState, useEffect} from "react";
 
 const Elo = (props) => {
-    const [data, setData] = useState([]);
+    const [data, setData] = useState({});
 
     const fetchData = async () => {
         try {
@@ -16,6 +16,10 @@ const Elo = (props) => {
     useEffect(() => {        
         fetchData();
     }, []);
+
+    if(!data[0]) {
+        return <div>Loading...</div>
+    }
 
     return(
         <div>
