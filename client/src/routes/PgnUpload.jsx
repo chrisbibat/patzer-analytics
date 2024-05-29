@@ -1,9 +1,10 @@
-import React, {useContext} from "react";
+import React, {useContext, useState} from "react";
 import PgnUploadApi from "../api/PgnUploadApi";
 import { PgnUploadContext } from "../context/PgnUploadContext";
 
 const PgnUpload = (props) => {
     const {file, setFile} = useContext(PgnUploadContext);
+    const [uploadComplete, setUploadComplete] = useState(false);
 
     const handleFile = (event) => {
         setFile(event.target.files[0]);
@@ -22,6 +23,7 @@ const PgnUpload = (props) => {
         } catch(err) {
             console.log(err);
         }
+        setUploadComplete(true);
     }
 
     return(
@@ -31,6 +33,7 @@ const PgnUpload = (props) => {
             <br></br>
             <br></br>
             <button onClick={handleUpload}>Upload</button>
+            {uploadComplete && <p>Upload Complete</p>}
         </div>
     );
 };
