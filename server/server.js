@@ -3,37 +3,32 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const db = require("./db");
+const multer = require("multer");
 
-const App = express();
+const storage = multer.diskStorage({
+    destination: function(req, file, cb) {
+        cb(null, "temp/")
+    },
+    filename: function(req, file, cb) {
+        cb(null, file.originalname)
+    }
+});
+const upload = multer({storage: storage});
 
-App.use(cors());
-App.use(express.json());
+const app = express();
+
+app.use(cors());
+app.use(express.json());
 
 
-App.get("/api/v1/elo", async(req, res) => {
+app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
     try {
-        const ret = await db.query(" \
-            SELECT t.player, ROUND(AVG(t.colorelo)) as colorelo \
-            FROM( \
-                SELECT \
-                    white as player, \
-                    whitegameelo as colorelo \
-                FROM games \
-                WHERE white = 'seabass927' \
-                UNION \
-                SELECT \
-                    black as player, \
-                    blackgameelo as colorelo \
-                FROM games \
-                WHERE black = 'seabass927' \
-            ) as t \
-            GROUP BY t.player; \
-        ");
+        const ret = await db.query("");
 
         res.status(200).json({
             status: "success",
-            numRows: ret.rows.length,
-            data: ret.rows
+            numGames: ret.rows.length,
+            games: ret.rows
         });
     } catch(err) {
         console.log(err);
@@ -41,6 +36,6 @@ App.get("/api/v1/elo", async(req, res) => {
 });
 
 const port = process.env.LOCAL_PORT || 3000;
-App.listen(port, () => {
+app.listen(port, () => {
     console.log(`Server has started and is listening on port ${port}...`);
 });

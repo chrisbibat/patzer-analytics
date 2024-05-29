@@ -1,21 +1,21 @@
 import React from "react";
 import {BrowserRouter as Router, Routes, Route} from "react-router-dom";
 
-import Elo from "./routes/Elo";
-import { EloContextProvider } from "./context/EloContext";
+import PgnUpload from "./routes/PgnUpload";
+import { PgnUploadContextProvider } from "./context/PgnUploadContext";
 
 
 const App = () => {
     return(
-        <EloContextProvider>
+        <PgnUploadContextProvider>
             <div>
                 <Router>
                     <Routes>
-                        <Route path="/" element={<Elo/>}/>
+                        <Route path="/" element={<PgnUpload/>}/>
                     </Routes>
                 </Router>
             </div>
-        </EloContextProvider>
+        </PgnUploadContextProvider>
     );
 };
 
