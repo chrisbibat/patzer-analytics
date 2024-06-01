@@ -8,8 +8,7 @@ const pgnSplit = async(dirPath, filename) => {
         crlfDelay: Infinity
     });
 
-    const dstDirPath = dirPath + path.basename(filename, path.extname(filename));
-    await fs.promises.mkdir(dstDirPath);
+    await fs.promises.mkdir(dirPath + path.basename(filename, path.extname(filename)));
     
     var buf = "";
     var fileId = 0;
@@ -27,8 +26,8 @@ const pgnSplit = async(dirPath, filename) => {
                 buf += "\n"
                 if(sectionsParsed == 2) {
                     const fileOutStream = fs.createWriteStream(
-                        dirPath + dstDirPath + "/" +
-                        dstDirPath + "_" + fileId.toString() + path.extname(filename)
+                        dirPath + path.basename(filename, path.extname(filename)) + "/" +
+                        path.basename(filename, path.extname(filename)) + "_" + fileId.toString() + path.extname(filename)
                     );
                     fileOutStream.write(buf);
                     fileOutStream.end();
