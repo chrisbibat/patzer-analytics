@@ -5,6 +5,8 @@ const cors = require("cors");
 const db = require("./db");
 const multer = require("multer");
 
+const pgnProcess = require("./pgnProcess");
+
 const storage = multer.diskStorage({
     destination: function(req, file, cb) {
         cb(null, "temp/")
@@ -22,6 +24,8 @@ app.use(express.json());
 
 
 app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
+    await pgnProcess.pgnSplit(req.file.destination, req.file.filename);
+    
     try {
         const ret = await db.query("");
 

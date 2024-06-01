@@ -1,4 +1,67 @@
 [Event "Rated blitz game"]
+[Site "https://lichess.org/sfrq3Mqx"]
+[Date "2024.05.29"]
+[White "seabass927"]
+[Black "Appelman"]
+[Result "1-0"]
+[UTCDate "2024.05.29"]
+[UTCTime "19:49:35"]
+[WhiteElo "2213"]
+[BlackElo "2175"]
+[WhiteRatingDiff "+5"]
+[BlackRatingDiff "-5"]
+[Variant "Standard"]
+[TimeControl "180+0"]
+[ECO "B01"]
+[Opening "Scandinavian Defense: Main Line"]
+[Termination "Normal"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 c6 5. Nf3 Nf6 6. Bd2 Bf5 7. Bc4 e6 8. O-O Qc7 9. Bg5 Nbd7 10. Qe2 Bd6 11. Rad1 O-O 12. Rfe1 a5 13. a4 Bf4 14. Bxf4 Qxf4 15. Ne5 Nxe5 16. dxe5 Nd5 17. Bxd5 exd5 18. g3 Qb4 19. Rb1 Rfe8 20. f4 Rad8 21. Qg2 d4 22. Ne4 Bxe4 23. Rxe4 Qxa4 24. f5 Qb4 25. f6 gxf6 26. exf6 Qd2 27. Qxd2 1-0
+
+
+[Event "Rated blitz game"]
+[Site "https://lichess.org/M1oj2GQl"]
+[Date "2024.05.29"]
+[White "antonio555521"]
+[Black "seabass927"]
+[Result "0-1"]
+[UTCDate "2024.05.29"]
+[UTCTime "19:44:59"]
+[WhiteElo "2164"]
+[BlackElo "2208"]
+[WhiteRatingDiff "-5"]
+[BlackRatingDiff "+5"]
+[Variant "Standard"]
+[TimeControl "180+0"]
+[ECO "D35"]
+[Opening "Queen's Gambit Declined: Normal Defense"]
+[Termination "Normal"]
+
+1. c4 Nf6 2. Nc3 d5 3. d4 e6 4. g3 c6 5. Bg2 Bd6 6. Nf3 O-O 7. O-O Nbd7 8. a4 a6 9. c5 Bc7 10. a5 e5 11. e3 e4 12. Ne1 Ne8 13. f3 f5 14. b4 Nef6 15. h3 g5 16. fxe4 fxe4 17. Qe2 Bxg3 18. Bd2 g4 19. hxg4 Rf7 20. Nc2 Nf8 21. Be1 Bxg4 22. Qd2 Bc7 23. Bh4 Ng6 24. Bg5 Qe7 25. Rf2 Raf8 26. Raf1 Bg3 27. Rxf6 Rxf6 28. Rxf6 Rxf6 29. Bxf6 Qxf6 30. Ne2 Qf2+ 31. Kh1 Bxe2 0-1
+
+
+[Event "Rated blitz game"]
+[Site "https://lichess.org/WVSvovBf"]
+[Date "2024.05.29"]
+[White "Steiger"]
+[Black "seabass927"]
+[Result "0-1"]
+[UTCDate "2024.05.29"]
+[UTCTime "19:40:24"]
+[WhiteElo "2214"]
+[BlackElo "2202"]
+[WhiteRatingDiff "-6"]
+[BlackRatingDiff "+6"]
+[Variant "Standard"]
+[TimeControl "180+0"]
+[ECO "B76"]
+[Opening "Sicilian Defense: Dragon Variation, Yugoslav Attack, Modern Line"]
+[Termination "Normal"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. f3 Bg7 7. Be3 O-O 8. Qd2 Nc6 9. O-O-O d5 10. Nxc6 bxc6 11. exd5 Nxd5 12. Nxd5 cxd5 13. Bd4 e5 14. Bc5 Be6 15. Bxf8 Qxf8 16. Qa5 Rb8 17. b3 e4 18. fxe4 dxe4 19. Be2 Qe7 20. Rhf1 f5 21. g4 Qf6 22. Bb5 e3 23. gxf5 Qa1# 0-1
+
+
+[Event "Rated blitz game"]
 [Site "https://lichess.org/CZhGKpjC"]
 [Date "2024.05.29"]
 [White "seabass927"]
@@ -143,68 +206,5 @@
 [Termination "Normal"]
 
 1. e4 c5 2. Nc3 Nc6 3. f4 e6 4. Nf3 Nf6 5. e5 Ng8 6. a4 d6 7. Bb5 dxe5 8. Nxe5 Bd7 9. Nxc6 Bxc6 10. Bxc6+ bxc6 11. O-O Nf6 12. d3 Be7 13. b3 Nd5 14. Ne4 O-O 15. Bb2 Ne3 16. Qf3 Nxf1 17. Rxf1 f5 18. Nd2 Bf6 19. Bxf6 Qxf6 20. Qxc6 Qd4+ 21. Kh1 Rae8 22. Nf3 Qd5 23. Qc7 Rf7 24. Qa5 h6 25. Qc3 Rfe7 26. Re1 Qd6 27. g3 Qd5 28. Kg2 Kh7 29. Re5 Qd6 30. Rxc5 Rd8 31. Ne5 Rb8 32. Nc6 Rc8 33. b4 Rec7 34. b5 a6 35. Qe5 Qxe5 36. Rxe5 axb5 37. axb5 Rb7 38. c4 Rd7 39. Re3 Rd6 40. Kf3 Rc7 41. Ke2 Rb7 42. Kd2 Kg6 43. Kc3 Kf6 44. d4 g5 45. c5 Rd5 46. Kc4 gxf4 47. gxf4 Rdd7 48. Rh3 Kg6 49. Ne5+ Kg7 50. Nxd7 Rxd7 51. c6 Rd8 52. c7 Rc8 53. b6 Kf6 54. Rxh6+ Ke7 55. Kc5 Kd7 56. Rh7+ Ke8 57. Kc6 Rxc7+ 58. bxc7 Kf8 1-0
-
-
-[Event "Rated blitz game"]
-[Site "https://lichess.org/6aCi8ji4"]
-[Date "2024.05.29"]
-[White "seabass927"]
-[Black "papo1984"]
-[Result "1-0"]
-[UTCDate "2024.05.29"]
-[UTCTime "04:55:07"]
-[WhiteElo "2180"]
-[BlackElo "2168"]
-[WhiteRatingDiff "+6"]
-[BlackRatingDiff "-5"]
-[Variant "Standard"]
-[TimeControl "180+0"]
-[ECO "B23"]
-[Opening "Sicilian Defense: Closed"]
-[Termination "Normal"]
-
-1. e4 c5 2. Nc3 e6 3. f4 a6 4. a4 d6 5. Nf3 Nd7 6. Bc4 Qc7 7. d3 Be7 8. O-O Ngf6 9. h3 Rb8 10. g4 g6 11. Bd2 b6 12. Ne2 Bb7 13. Ba2 Bc6 14. Ng3 d5 15. e5 Ng8 16. c3 b5 17. axb5 axb5 18. d4 b4 19. Bb1 h5 20. f5 hxg4 21. hxg4 gxf5 22. gxf5 bxc3 23. bxc3 Bb5 24. Rf2 cxd4 25. cxd4 Nf8 26. Bg5 f6 27. exf6 Qxg3+ 28. Rg2 Qh3 29. f7+ Kxf7 30. fxe6+ Nxe6 31. Ne5+ Ke8 32. Bg6+ Kd8 33. Nf7+ Kd7 34. Ra7+ Nc7 35. Qc2 Qh1+ 36. Kf2 Bxg5 37. Qxc7+ Ke6 38. Qe5# 1-0
-
-
-[Event "Rated blitz game"]
-[Site "https://lichess.org/AP0eYkcV"]
-[Date "2024.05.29"]
-[White "Pnishi2"]
-[Black "seabass927"]
-[Result "1-0"]
-[UTCDate "2024.05.29"]
-[UTCTime "04:09:22"]
-[WhiteElo "2125"]
-[BlackElo "2187"]
-[WhiteRatingDiff "+6"]
-[BlackRatingDiff "-7"]
-[Variant "Standard"]
-[TimeControl "180+0"]
-[ECO "D02"]
-[Opening "Queen's Pawn Game: Symmetrical Variation, Pseudo-Catalan"]
-[Termination "Normal"]
-
-1. d4 Nf6 2. Nf3 d5 3. g3 c6 4. Bg2 Bg4 5. O-O Bxf3 6. exf3 e6 7. c3 Bd6 8. Bg5 Nbd7 9. Nd2 h6 10. Bxf6 Nxf6 11. Qb3 Qb6 12. c4 Qxd4 13. cxd5 Qxd2 14. dxe6 O-O 15. exf7+ Rxf7 16. a3 Bf8 17. Rad1 Qa5 18. Rfe1 Qb5 19. Qa2 c5 20. Bf1 Qb6 21. Bc4 1-0
-
-
-[Event "Rated blitz game"]
-[Site "https://lichess.org/3BsgEKcu"]
-[Date "2024.05.28"]
-[White "seabass927"]
-[Black "GmSalazar"]
-[Result "0-1"]
-[UTCDate "2024.05.28"]
-[UTCTime "19:24:15"]
-[WhiteElo "2192"]
-[BlackElo "2244"]
-[WhiteRatingDiff "-5"]
-[BlackRatingDiff "+4"]
-[Variant "Standard"]
-[TimeControl "180+0"]
-[ECO "C70"]
-[Opening "Ruy Lopez: Morphy Defense, Classical Defense Deferred"]
-[Termination "Normal"]
-
-1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Bc5 5. O-O Qf6 6. c3 Nge7 7. d4 exd4 8. cxd4 Nxd4 9. e5 Nxf3+ 10. gxf3 Qxe5 11. Re1 Qf6 12. Qd5 Bd6 13. Bg5 Qg6 14. Kh1 f6 15. Bh4 Qf7 0-1
 
 

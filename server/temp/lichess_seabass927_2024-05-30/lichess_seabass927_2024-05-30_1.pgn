@@ -1,0 +1,20 @@
+[Event "Rated blitz game"]
+[Site "https://lichess.org/M1oj2GQl"]
+[Date "2024.05.29"]
+[White "antonio555521"]
+[Black "seabass927"]
+[Result "0-1"]
+[UTCDate "2024.05.29"]
+[UTCTime "19:44:59"]
+[WhiteElo "2164"]
+[BlackElo "2208"]
+[WhiteRatingDiff "-5"]
+[BlackRatingDiff "+5"]
+[Variant "Standard"]
+[TimeControl "180+0"]
+[ECO "D35"]
+[Opening "Queen's Gambit Declined: Normal Defense"]
+[Termination "Normal"]
+
+1. c4 Nf6 2. Nc3 d5 3. d4 e6 4. g3 c6 5. Bg2 Bd6 6. Nf3 O-O 7. O-O Nbd7 8. a4 a6 9. c5 Bc7 10. a5 e5 11. e3 e4 12. Ne1 Ne8 13. f3 f5 14. b4 Nef6 15. h3 g5 16. fxe4 fxe4 17. Qe2 Bxg3 18. Bd2 g4 19. hxg4 Rf7 20. Nc2 Nf8 21. Be1 Bxg4 22. Qd2 Bc7 23. Bh4 Ng6 24. Bg5 Qe7 25. Rf2 Raf8 26. Raf1 Bg3 27. Rxf6 Rxf6 28. Rxf6 Rxf6 29. Bxf6 Qxf6 30. Ne2 Qf2+ 31. Kh1 Bxe2 0-1
+

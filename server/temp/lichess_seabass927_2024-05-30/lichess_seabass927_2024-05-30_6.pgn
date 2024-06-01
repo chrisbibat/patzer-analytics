@@ -1,0 +1,20 @@
+[Event "Rated blitz game"]
+[Site "https://lichess.org/xd4m9eyv"]
+[Date "2024.05.29"]
+[White "seabass927"]
+[Black "eXoF1343"]
+[Result "0-1"]
+[UTCDate "2024.05.29"]
+[UTCTime "14:44:45"]
+[WhiteElo "2204"]
+[BlackElo "2259"]
+[WhiteRatingDiff "-5"]
+[BlackRatingDiff "+5"]
+[Variant "Standard"]
+[TimeControl "180+0"]
+[ECO "B18"]
+[Opening "Caro-Kann Defense: Classical Variation, Main Line"]
+[Termination "Normal"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. h5 Bh7 8. Nf3 Nf6 9. Bd3 Bxd3 10. Qxd3 Nbd7 11. Bf4 e6 12. O-O-O Be7 13. Kb1 c5 14. Ne4 Nxe4 15. Qxe4 Qb6 16. Ne5 Nf6 17. Qe2 cxd4 18. g4 Nd5 19. Bc1 Nc3+ 0-1
+
