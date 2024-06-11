@@ -1,14 +1,19 @@
-const fs = require("fs");
-const path = require("path");
-const readln = require("readline");
+import * as fs from "fs";
+import * as path from "path";
+import * as readln from "readline";
 
-const pgnSplit = async(dirPath, filename) => {
+export const pgnSplit = async(dirPath, filename) => {
+    try {
+        await fs.promises.mkdir(dirPath + path.basename(filename, path.extname(filename)));
+    } catch(err) {
+        console.log(err);
+        return 0;
+    }
+
     const fileInStream = readln.createInterface({
         input: fs.createReadStream(dirPath + filename),
         crlfDelay: Infinity
     });
-
-    await fs.promises.mkdir(dirPath + path.basename(filename, path.extname(filename)));
     
     var buf = "";
     var fileId = 0;
@@ -41,8 +46,6 @@ const pgnSplit = async(dirPath, filename) => {
             }
         }
     }
-};
 
-module.exports = {
-    pgnSplit
+    return fileId + 1;
 };

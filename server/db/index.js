@@ -1,7 +1,8 @@
-const {Pool} = require("pg");
+import pg from "pg";
+const { Pool } = pg;
 
 const pool = new Pool();
 
-module.exports = {
-    query: (text, params) => pool.query(text, params),
+export const query = async(text, params) => {
+    await pool.query(text, params)
 };

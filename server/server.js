@@ -1,11 +1,12 @@
-require("dotenv").config();
+import dotenv from "dotenv";
+dotenv.config();
 
-const express = require("express");
-const cors = require("cors");
-const db = require("./db");
-const multer = require("multer");
+import express from "express";
+import cors from "cors";
+import multer from "multer";
 
-const pgnProcess = require("./pgnProcess");
+import * as db from "./db/index.js";
+import * as pgnProcess from "./pgnProcess.js";
 
 const storage = multer.diskStorage({
     destination: function(req, file, cb) {
@@ -15,6 +16,7 @@ const storage = multer.diskStorage({
         cb(null, file.originalname)
     }
 });
+
 const upload = multer({storage});
 
 const app = express();
@@ -24,22 +26,20 @@ app.use(express.json());
 
 
 app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
-    await pgnProcess.pgnSplit(req.file.destination, req.file.filename);
+    console.log(await pgnProcess.pgnSplit(req.file.destination, req.file.filename));
     
     try {
         const ret = await db.query("");
 
         res.status(200).json({
-            status: "success",
-            numGames: ret.rows.length,
-            games: ret.rows
+            status: "test"
         });
     } catch(err) {
         console.log(err);
     }
 });
 
-const port = process.env.LOCAL_PORT || 3000;
+const port = process.env.PORT || 5000;
 app.listen(port, () => {
     console.log(`Server has started and is listening on port ${port}...`);
 });
