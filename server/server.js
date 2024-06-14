@@ -3,18 +3,19 @@ dotenv.config();
 
 import express from "express";
 import cors from "cors";
+
 import multer from "multer";
+import pgnStorage from "./pgnStorage.js";
 
 import * as db from "./db/index.js";
-import * as pgnProcess from "./pgnProcess.js";
 
-const storage = multer.diskStorage({
+const storage = pgnStorage({
     destination: function(req, file, cb) {
         cb(null, "temp/")
-    },
-    filename: function(req, file, cb) {
-        cb(null, file.originalname)
     }
+    //filename: function(req, file, cb) {
+    //    cb(null, file.originalname)
+    //}
 });
 
 const upload = multer({storage});
@@ -26,8 +27,7 @@ app.use(express.json());
 
 
 app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
-    console.log(await pgnProcess.pgnSplit(req.file.destination, req.file.filename));
-    
+    console.log(req.file.filename);
     try {
         const ret = await db.query("");
 
