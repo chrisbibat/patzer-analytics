@@ -10,10 +10,12 @@ const PgnUpload = (props) => {
         setFile(event.target.files[0]);
     };
 
-    const handleUpload = () => {
+    const handleSubmit = (event) => {
         if(!file) {
             return
         }
+
+        event.preventDefault();
 
         const fileForm = new FormData();
         fileForm.append("file", file, file.name);
@@ -29,10 +31,12 @@ const PgnUpload = (props) => {
     return(
         <div>
             <h1>Upload PGN File</h1>
-            <input onChange={handleFile} type="file" name="file"/>
-            <br></br>
-            <br></br>
-            <button onClick={handleUpload}>Upload</button>
+            <form encType="multipart/form-data" onSubmit={handleSubmit}>
+                <input onChange={handleFile} type="file" name="file"/>
+                <br></br>
+                <br></br>
+                <button type="submit">Upload</button>                
+            </form>
             {uploadComplete && <p>Upload Complete</p>}
         </div>
     );
