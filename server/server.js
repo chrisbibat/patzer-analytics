@@ -6,6 +6,7 @@ import cors from "cors";
 
 import multer from "multer";
 import pgnStorage from "./pgnStorage.js";
+import * as uci from "./uci.js";
 
 import * as db from "./db/index.js";
 
