@@ -1,13 +1,9 @@
-import * as os from "os";
-
 import * as fs from "fs";
 import * as readln from "readline";
 
 import { v7 as uuidv7 } from "uuid";
 
 import * as chessjs from "chess.js";
-
-const tagRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g;
 
 
 const defaultDest = (req, file, cb) => {
@@ -80,7 +76,8 @@ class pgnStorage {
                 
                 cb(null, {
                     destination: dest,
-                    filename: name
+                    filename: name,
+                    numGames: chunkId
                 });
             });            
         });
@@ -90,7 +87,7 @@ class pgnStorage {
 }
 
 const pgn2gameObj = (pgn) => {
-    const tags = [...pgn.matchAll(tagRegex)].map((group) => {
+    const tags = [...pgn.matchAll(/\[([A-Za-z_]+) \"(.+)\"\]/g)].map((group) => {
         return {[group[1]]: group[2]};
     });
 

@@ -19,7 +19,6 @@ const getBufUntil = async(condition) => {
 
     await new Promise((resolve, reject) => {
         listener = (data) => {
-            //SPLIT
             const output = data.toString().trim().split(EOL);
             for(const line of output) {
                 lines.push(line);
@@ -39,28 +38,27 @@ const getBufUntil = async(condition) => {
     return lines;
 };
 
-const setPosition = (fen) => {
+export const setPos = (fen) => {
     sendCmd("position fen " + fen);
 };
 
-const calcScore = async(move) => {
-    sendCmd("go depth " + depth + " searchmoves " + move);
-    const output = await getBufUntil((line) => /bestmove/.test(line))
-    const finalInfo = output[output.length - 2];
+export const evalPos = async() => {
+    sendCmd("go depth " + depth);
+    const output = await getBufUntil((line) => /bestmove/.test(line));
 
-    const score = [...finalInfo.matchAll(/(cp|mate) (-?\d+)/g)];
+    const evalInfo = output[output.length - 2];
+    const bestLanInfo = output[output.length - 1];
+
+    const evalu = [...evalInfo.matchAll(/(cp|mate) (-?\d+)/g)];
+    const bestLan = [...bestLanInfo.matchAll(/([a-h][1-8][a-h][1-8](?:b|n|r|q)?)/g)];
 
     return {
-        type: score[0][1],
-        value: score[0][2]
+        type: evalu[0][1],
+        value: parseInt(evalu[0][2]),
+        bestLan: bestLan[0][0]
     };
 };
 
-const score = await calcScore("e2e4");
-console.log(score);
-
-
-
-
-
-
+sendCmd("isready");
+const isready = await getBufUntil((line) => line === "readyok");
+console.log("Stockfish " + (isready ? "Ready..." : "Error."));
