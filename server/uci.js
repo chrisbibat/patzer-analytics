@@ -44,18 +44,16 @@ export const setPos = (fen) => {
 
 export const evalPos = async() => {
     sendCmd("go depth " + depth);
-    const output = await getBufUntil((line) => /bestmove/.test(line));
+    const output = await getBufUntil((line) => /bestmove[\s\S]*/.test(line));
 
     const evalInfo = output[output.length - 2];
-    const bestLanInfo = output[output.length - 1];
 
     const evalu = [...evalInfo.matchAll(/(cp|mate) (-?\d+)/g)];
-    const bestLan = [...bestLanInfo.matchAll(/([a-h][1-8][a-h][1-8](?:b|n|r|q)?)/g)];
 
     return {
         type: evalu[0][1],
-        value: parseInt(evalu[0][2]),
-        bestLan: bestLan[0][0]
+        value: parseInt(evalu[0][2]) === 0 ? 0 : parseInt(evalu[0][2]) * -1
+        // negative zero fix
     };
 };
 

@@ -17,31 +17,31 @@ export const evalGame = async(gameObj) => {
         uci.setPos(gameObj.moves[n].fen);
         const evalu = await uci.evalPos();
         if(evalu.type == "mate") {
-            gameObj.moves[n].mate = evalu.value * -1;
-            if(evalu.value > 0) {
-                gameObj.moves[n].cps = 16384 - evalu.value * -1;
+            gameObj.moves[n].mate = evalu.value;
+            if(evalu.value >= 0) {
+                gameObj.moves[n].cps = 16384 - evalu.value;
             } else if(evalu.value < 0) {
-                gameObj.moves[n].cps = -16384 - evalu.value * -1;
+                gameObj.moves[n].cps = -16384 - evalu.value;
             }
         } else {
             gameObj.moves[n].mate = null;
-            gameObj.moves[n].cps = evalu.value * -1;
+            gameObj.moves[n].cps = evalu.value;
         }
     }
 };
 
 export const calcWinPcts = (gameObj) => {
     for(var n = 0; n < gameObj.moves.length; n++) {
-        gameObj.moves[n].win_pct = Math.round((50 + 50 * (2 / (1 + Math.E ** (-0.00368208 * gameObj.moves[n].cps)) - 1)) * 100) / 100;
+        gameObj.moves[n].winPct = Math.round((50 + 50 * (2 / (1 + Math.E ** (-0.00368208 * gameObj.moves[n].cps)) - 1)) * 100) / 100;
     }
 };
 
 export const calcAccs = (gameObj) => {
     var prevWinPct = 50.00;
     for(var n = 0; n < gameObj.moves.length; n++) {
-        const rawAcc = Math.round((103.1668 * Math.E ** (-0.04354 * ((100 - prevWinPct) - gameObj.moves[n].win_pct)) - 3.1669) * 100) / 100;
+        const rawAcc = Math.round((103.1668 * Math.E ** (-0.04354 * ((100 - prevWinPct) - gameObj.moves[n].winPct)) - 3.1669) * 100) / 100;
         gameObj.moves[n].acc = clamp(rawAcc, 0, 100);
 
-        prevWinPct = gameObj.moves[n].win_pct;
+        prevWinPct = gameObj.moves[n].winPct;
     }
 };
