@@ -1,11 +1,15 @@
 import { raw } from "express";
 import * as uci from "./uci.js";
 
-// calculate centipawn/mate scores and add to game object DONE
-// calculate centipawn scores from mate scores and add to game object DONE
-// calculate win percentages and add to game object DONE
-// calculate accuracies and add to game object DONE
-// calculate game phases and add to game object
+
+const N_VALUE = 781;
+const B_VALUE = 825;
+const R_VALUE = 1276;
+const Q_VALUE = 2538;
+
+const MG_VALUE_LIMIT = 15258;
+const EG_VALUE_LIMIT = 3915;
+
 
 const clamp = (x, minX, maxX) => {
     return Math.max(Math.min(x, maxX), minX);
@@ -45,3 +49,44 @@ export const calcAccs = (gameObj) => {
         prevWinPct = gameObj.moves[n].winPct;
     }
 };
+
+const calcNonPawnMat = (fen) => {
+    var npm = 0;
+
+    for(const ch of fen) {
+        switch(ch.toLowerCase()) {
+            case "n":
+                npm += N_VALUE;
+                break;
+            case "b":
+                npm += B_VALUE;
+                break;
+            case "r":
+                npm += R_VALUE;
+                break;
+            case "q":
+                npm += Q_VALUE;
+                break;
+            default:
+                break;
+        }
+    }
+
+    return npm;
+};
+
+export const calcPhases = (gameObj) => {
+    var phase = "o";
+    for(var n = 0; n < gameObj.moves.length; n++) {
+        const npm = calcNonPawnMat(gameObj.moves[n].fen);
+
+        if(phase === "o" && npm < MG_VALUE_LIMIT) {
+            phase = "m";
+        } else if(phase === "m" && npm < EG_VALUE_LIMIT) {
+            phase = "e";
+        }
+
+        gameObj.moves[n].phase = phase;
+    }
+};
+

@@ -16,8 +16,10 @@ const getBufUntil = async(condition) => {
     var lines = [];
 
     var listener;
+    var reject_ref;
 
     await new Promise((resolve, reject) => {
+        reject_ref = reject;
         listener = (data) => {
             const output = data.toString().trim().split(EOL);
             for(const line of output) {
@@ -30,11 +32,12 @@ const getBufUntil = async(condition) => {
         }
 
         uci.stdout.on("data", listener);
-
         uci.stdout.once("error", reject);
     });
 
     uci.stdout.removeListener("data", listener);
+    uci.stdout.removeListener("error", reject_ref);
+
     return lines;
 };
 
