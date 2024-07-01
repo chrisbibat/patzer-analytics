@@ -44,6 +44,8 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
         gameProcess.calcAccs(gameObj);
         gameProcess.calcPhases(gameObj);
 
+        gameProcess.calcGameAccs(gameObj);
+
         console.log(gameObj);
     }
 

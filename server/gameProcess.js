@@ -90,3 +90,23 @@ export const calcPhases = (gameObj) => {
     }
 };
 
+export const calcGameAccs = (gameObj) => {
+    var numMovesWhite = 0;
+    var whiteAccSum = 0;
+
+    var numMovesBlack = 0;
+    var blackAccSum = 0;
+
+    for(var n = 0; n < gameObj.moves.length; n++) {
+        if(gameObj.moves[n].color === "w") {
+            whiteAccSum += gameObj.moves[n].acc;
+            numMovesWhite++;
+        } else if(gameObj.moves[n].color === "b") {
+            blackAccSum += gameObj.moves[n].acc;
+            numMovesBlack++;
+        }
+    }
+
+    gameObj.tags.whiteAcc = Math.round((whiteAccSum / numMovesWhite) * 100) / 100;
+    gameObj.tags.blackAcc = Math.round((blackAccSum / numMovesBlack) * 100) / 100;
+};

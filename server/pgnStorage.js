@@ -87,9 +87,11 @@ class pgnStorage {
 }
 
 const pgn2gameObj = (pgn) => {
-    const tags = [...pgn.matchAll(/\[([A-Za-z_]+) \"(.+)\"\]/g)].map((group) => {
-        return {[group[1]]: group[2]};
+    const tagsList = [...pgn.matchAll(/\[([A-Za-z_]+) \"(.+)\"\]/g)].map((group) => {
+        return [[group[1]], group[2]];
     });
+
+    const tags = Object.fromEntries(tagsList);
 
     const chess = new chessjs.Chess();
 
