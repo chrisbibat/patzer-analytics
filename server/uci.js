@@ -33,7 +33,7 @@ export async function evalPos(fen) {
     let mate = null;
     let cps = 0;
     if(evalType == "mate") {
-        mate = evalVal;
+        mate = Object.is(evalVal, -0) ? 0 : evalVal; // negative zero fix
         cps = (mate >= 0 ? MATE_CPS_VAL : -MATE_CPS_VAL) - mate;
     } else {
         cps = evalVal;

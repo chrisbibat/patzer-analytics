@@ -9,6 +9,10 @@ const Q_VAL = 2538;
 const MG_VAL_LIMIT = 15258;
 const EG_VAL_LIMIT = 3915;
 
+const OPEN_PHASE = "o";
+const MID_PHASE = "m";
+const END_PHASE = "e";
+
 
 export async function calcEvals(gameObj) {
     for(let n = 0; n < gameObj.moves.length; n++) {
@@ -27,7 +31,7 @@ export function calcWinPcts(gameObj) {
 
 export function calcAccs(gameObj) {
     let prevWinPct = 50.00;
-    
+
     for(let n = 0; n < gameObj.moves.length; n++) {
         gameObj.moves[n].acc = clamp(calcAcc(gameObj.moves[n].winPct, prevWinPct), 0, 100);
         prevWinPct = gameObj.moves[n].winPct;
@@ -35,15 +39,15 @@ export function calcAccs(gameObj) {
 };
 
 export function calcPhases (gameObj) {
-    let phase = "o";
+    let phase = OPEN_PHASE;
 
     for(let n = 0; n < gameObj.moves.length; n++) {
         const npm = nonPawnMat(gameObj.moves[n].fen);
 
-        if(phase === "o" && npm < MG_VAL_LIMIT) {
-            phase = "m";
-        } else if(phase === "m" && npm < EG_VAL_LIMIT) {
-            phase = "e";
+        if(phase === OPEN_PHASE && npm < MG_VAL_LIMIT) {
+            phase = MID_PHASE;
+        } else if(phase === MID_PHASE && npm < EG_VAL_LIMIT) {
+            phase = END_PHASE;
         }
 
         gameObj.moves[n].phase = phase;
