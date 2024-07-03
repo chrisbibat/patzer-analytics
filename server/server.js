@@ -39,7 +39,7 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
 
         var gameObj = JSON.parse(game);
 
-        await gameProcess.evalGame(gameObj);
+        await gameProcess.calcEvals(gameObj);
         gameProcess.calcWinPcts(gameObj);
         gameProcess.calcAccs(gameObj);
         gameProcess.calcPhases(gameObj);

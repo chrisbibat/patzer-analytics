@@ -1,4 +1,3 @@
-import { raw } from "express";
 import * as uci from "./uci.js";
 
 
@@ -11,26 +10,16 @@ const MG_VALUE_LIMIT = 15258;
 const EG_VALUE_LIMIT = 3915;
 
 
-const clamp = (x, minX, maxX) => {
-    return Math.max(Math.min(x, maxX), minX);
+const clamp = (n, minN, maxN) => {
+    return Math.max(Math.min(n, maxN), minN);
 };
 
-export const evalGame = async(gameObj) => {
-    uci.setPos("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-    for(var n = 0; n < gameObj.moves.length; n++) {
-        uci.setPos(gameObj.moves[n].fen);
-        const evalu = await uci.evalPos();
-        if(evalu.type == "mate") {
-            gameObj.moves[n].mate = evalu.value;
-            if(evalu.value >= 0) {
-                gameObj.moves[n].cps = 16384 - evalu.value;
-            } else if(evalu.value < 0) {
-                gameObj.moves[n].cps = -16384 - evalu.value;
-            }
-        } else {
-            gameObj.moves[n].mate = null;
-            gameObj.moves[n].cps = evalu.value;
-        }
+export const calcEvals = async(gameObj) => {
+    for(let n = 0; n < gameObj.moves.length; n++) {
+        const evalObj = await uci.evalPos(gameObj.moves[n].fen);
+        
+        gameObj.moves[n].mate = evalObj.mate;
+        gameObj.moves[n].cps = evalObj.cps;
     }
 };
 
