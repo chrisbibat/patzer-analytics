@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS games(
-	id SERIAL PRIMARY KEY,
+	id BIGSERIAL PRIMARY KEY,
 	hash UUID UNIQUE NOT NULL,
 
 	event VARCHAR,
@@ -10,13 +10,13 @@ CREATE TABLE IF NOT EXISTS games(
 
 	result VARCHAR NOT NULL,
 
-	utc_date DATE,
-	utc_time TIME,
+	utc_date DATE NOT NULL,
+	utc_time TIME NOT NULL,
 
 	white_elo SMALLINT NOT NULL,
 	black_elo SMALLINT NOT NULL,
 
-	variant VARCHAR(16),
+	variant VARCHAR(32),
 	time_control VARCHAR(16),
 
 	eco VARCHAR(3) NOT NULL,
@@ -28,8 +28,8 @@ CREATE TABLE IF NOT EXISTS games(
 	black_acc NUMERIC NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS halfmoves(
-	game_id UUID NOT NULL REFERENCES games(id),
+CREATE TABLE IF NOT EXISTS half_moves(
+	game_id BIGINT NOT NULL REFERENCES games(id),
 
 	num SMALLINT NOT NULL,
 	color VARCHAR(1) NOT NULL,

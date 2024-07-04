@@ -32,7 +32,7 @@ export async function processGame(gameObj) {
 
     const hash = uuidv5(
         hashName,
-        process.env.PROC_GAME_HASH,
+        process.env.PA_NAMESPACE,
     );
 
     const evals = await calcEvals(halfMoves);
@@ -114,8 +114,8 @@ function calcGameAccs(halfMoves, accs) {
     let blackAccSum = 0;
 
     for(let n = 0; n < halfMoves.length; n++) {
-        if(halfMoves[n]["color"] === "w") { whiteAccSum += accs[n]; }
-        else if(halfMoves[n]["color"] === "b") { blackAccSum += accs[n]; }
+        if(halfMoves.at(n)["color"] === "w") { whiteAccSum += accs.at(n); }
+        else if(halfMoves.at(n)["color"] === "b") { blackAccSum += accs.at(n); }
     }
 
     const numWhiteHalfMoves =
