@@ -25,9 +25,7 @@ CREATE TABLE IF NOT EXISTS games(
 	termination VARCHAR(64),
 
 	white_acc NUMERIC NOT NULL,
-	black_acc NUMERIC NOT NULL,
-	white_perf_elo SMALLINT NOT NULL,
-	black_perf_elo SMALLINT NOT NULL
+	black_acc NUMERIC NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS halfmoves(

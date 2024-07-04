@@ -1,3 +1,6 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import * as fs from "fs";
 import * as readln from "readline";
 import { EOL } from "os";
@@ -70,7 +73,7 @@ class pgnStorage {
 }
 
 function queueDest(req, file, cb) {
-    cb(null, "queue/");
+    cb(null, process.env.PROC_QUEUE_PATH);
 };
 
 function genDirName(req, file, cb) {
@@ -110,21 +113,21 @@ function pgn2obj(pgn) {
     const chess = new chessjs.Chess();
     chess.loadPgn(pgn);
 
-    let moves = chess.history({ verbose: true });
-    for(let n = 0; n < moves.length; n++) {
-        moves.at(n).moveNum = (n + 1) % 2 === 0 ? (n + 1) / 2 : (n + 2) / 2;
+    let halfMoves = chess.history({ verbose: true });
+    for(let n = 0; n < halfMoves.length; n++) {
+        halfMoves.at(n).moveNum = (n + 1) % 2 === 0 ? (n + 1) / 2 : (n + 2) / 2;
 
-        delete moves.at(n)["piece"];
-        delete moves.at(n)["from"];
-        delete moves.at(n)["to"];
-        delete moves.at(n)["flags"];
-        delete moves.at(n)["before"];
-        delete moves.at(n)["captured"];
+        delete halfMoves.at(n)["piece"];
+        delete halfMoves.at(n)["from"];
+        delete halfMoves.at(n)["to"];
+        delete halfMoves.at(n)["flags"];
+        delete halfMoves.at(n)["before"];
+        delete halfMoves.at(n)["captured"];
 
-        delete Object.assign(moves.at(n), { "fen": moves.at(n)["after"] })["after"];
+        delete Object.assign(halfMoves.at(n), { "fen": halfMoves.at(n)["after"] })["after"];
     }
 
-    return { tags, moves };
+    return { tags, halfMoves };
 };
 
 export default () => {

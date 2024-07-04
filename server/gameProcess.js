@@ -1,3 +1,7 @@
+import dotenv from "dotenv";
+dotenv.config();
+
+import { v5 as uuidv5 } from "uuid";
 import * as uci from "./uci.js";
 
 const N_VAL = 781;
@@ -14,16 +18,31 @@ const END_PHASE = "e";
 
 
 export async function processGame(gameObj) {
-    const { tags, moves } = gameObj;
+    const { tags, halfMoves } = gameObj;
 
-    const evals = await calcEvals(moves);
+    const hashName = [
+        tags["event"],
+        tags["white"],
+        tags["black"],
+        tags["result"],
+        tags["utcDate"],
+        tags["utcTime"],
+        ...halfMoves.map((halfMove) => { return halfMove["san"]; })
+    ].join("").replace(/\s+/g, '');
+
+    const hash = uuidv5(
+        hashName,
+        process.env.PROC_GAME_HASH,
+    );
+
+    const evals = await calcEvals(halfMoves);
     const winPcts = calcWinPcts(evals);
     const accs = calcAccs(winPcts);
-    const phases = calcPhases(moves);
+    const phases = calcPhases(halfMoves);
 
-    const finalMoves = moves.map((_, n) => {
+    const finalHalfMoves = halfMoves.map((_, n) => {
         return {
-            ...moves.at(n),
+            ...halfMoves.at(n),
             ...evals.at(n),
             winPct: winPcts.at(n),
             acc: accs.at(n),
@@ -31,19 +50,19 @@ export async function processGame(gameObj) {
         };
     });
 
-    const [ whiteAcc, blackAcc ] = calcGameAccs(moves, accs);     
+    const [ whiteAcc, blackAcc ] = calcGameAccs(halfMoves, accs);     
 
     return {
-        tags: {...tags, whiteAcc, blackAcc},
-        moves: finalMoves
+        tags: {hash, ...tags, whiteAcc, blackAcc},
+        halfMoves: finalHalfMoves
     };
 }
 
 
-async function calcEvals(moves) {
+async function calcEvals(halfMoves) {
     let evals = [];
-    for(const move of moves) {
-        const evalObj = await uci.evalPos(move["fen"]);
+    for(const halfMove of halfMoves) {
+        const evalObj = await uci.evalPos(halfMove["fen"]);
         evals.push({ mate: evalObj.mate, cps: evalObj.cps });
     }
 
@@ -52,9 +71,7 @@ async function calcEvals(moves) {
 
 function calcWinPcts(evals) {
     let winPcts = [];
-    for(const evalu of evals) {
-        winPcts.push(calcWinPct(evalu["cps"]));
-    }
+    for(const evalu of evals) { winPcts.push(calcWinPct(evalu["cps"])); }
 
     return winPcts;
 };
@@ -73,12 +90,12 @@ function calcAccs(winPcts) {
     return accs;
 };
 
-function calcPhases(moves) {
+function calcPhases(halfMoves) {
     let phases = [];
     let phase = OPEN_PHASE;
 
-    for(const move of moves) {
-        const npm = getNonPawnMat(move["fen"]);
+    for(const halfMove of halfMoves) {
+        const npm = getNonPawnMat(halfMove["fen"]);
         if(phase === OPEN_PHASE && npm < MG_VAL_LIMIT) {
             phase = MID_PHASE;
         } else if(phase === MID_PHASE && npm < EG_VAL_LIMIT) {
@@ -92,23 +109,23 @@ function calcPhases(moves) {
 };
 
 
-function calcGameAccs(moves, accs) {
+function calcGameAccs(halfMoves, accs) {
     let whiteAccSum = 0;
     let blackAccSum = 0;
 
-    for(let n = 0; n < moves.length; n++) {
-        if(moves[n]["color"] === "w") { whiteAccSum += accs[n]; }
-        else if(moves[n]["color"] === "b") { blackAccSum += accs[n]; }
+    for(let n = 0; n < halfMoves.length; n++) {
+        if(halfMoves[n]["color"] === "w") { whiteAccSum += accs[n]; }
+        else if(halfMoves[n]["color"] === "b") { blackAccSum += accs[n]; }
     }
 
-    const numMovesWhite =
-        moves.length % 2 === 0 ? moves.length / 2 : ((moves.length - 1) / 2) + 1;
+    const numWhiteHalfMoves =
+        halfMoves.length % 2 === 0 ? halfMoves.length / 2 : ((halfMoves.length - 1) / 2) + 1;
     
-    const numMovesBlack =
-        moves.length % 2 === 0 ? moves.length / 2 : (moves.length - 1) / 2;
+    const numBlackHalfMoves =
+        halfMoves.length % 2 === 0 ? halfMoves.length / 2 : (halfMoves.length - 1) / 2;
 
-    const whiteAcc = Math.round(((whiteAccSum / numMovesWhite) + Number.EPSILON) * 100) / 100;
-    const blackAcc = Math.round(((blackAccSum / numMovesBlack) + Number.EPSILON) * 100) / 100;
+    const whiteAcc = Math.round(((whiteAccSum / numWhiteHalfMoves) + Number.EPSILON) * 100) / 100;
+    const blackAcc = Math.round(((blackAccSum / numBlackHalfMoves) + Number.EPSILON) * 100) / 100;
 
     return [ whiteAcc, blackAcc ];
 };

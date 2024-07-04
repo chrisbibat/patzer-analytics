@@ -10,7 +10,7 @@ import multer from "multer";
 import pgnStorage from "./pgnStorage.js";
 
 import { processGame } from "./gameProcess.js";
-//import * as db from "./db/index.js";
+import * as db from "./db/index.js";
 
 const storage = pgnStorage();
 const upload = multer({ storage });
@@ -30,17 +30,27 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
         
         const game = await processGame(gameObj);
         console.log(game);
-    }
 
-    //try {
-    //    const ret = await db.query("");
-//
-    //    res.status(200).json({
-    //        status: "test"
-    //    });
-    //} catch(err) {
-    //    console.log(err);
-    //}
+        //try {
+        //    const ret = await db.query("");
+        //
+        //    res.status(200).json({
+        //        status: "test"
+        //    });
+        //} catch(err) {
+        //    console.log(err);
+        //}
+        //
+        //try {
+        //    const ret = await db.query("");
+        //
+        //    res.status(200).json({
+        //        status: "test"
+        //    });
+        //} catch(err) {
+        //    console.log(err);
+        //}
+    }
 });
 
 const port = process.env.PORT || 5000;
