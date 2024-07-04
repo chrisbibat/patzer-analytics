@@ -9,11 +9,10 @@ import cors from "cors";
 import multer from "multer";
 import pgnStorage from "./pgnStorage.js";
 
-import * as gameProcess from "./gameProcess.js";
-import * as db from "./db/index.js";
+import { processGame } from "./gameProcess.js";
+//import * as db from "./db/index.js";
 
 const storage = pgnStorage();
-
 const upload = multer({ storage });
 
 const app = express();
@@ -23,24 +22,14 @@ app.use(express.json());
 
 
 app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {    
-    //console.log(req.file.destination + req.file.filename + "/" + n + ".json");
-
     for(let n = 0; n < req.file.numFiles; n++) {
-        const game = await fs.promises.readFile(
-            req.file.destination + req.file.filename + "/" + n + ".json",
+        const gameObj = JSON.parse(await fs.promises.readFile(
+            req.file.dest + req.file.dirName + "/" + n + ".json",
             { encoding: "utf8" }            
-        );
-
-        let gameObj = JSON.parse(game);
-
-        await gameProcess.calcEvals(gameObj);
-        gameProcess.calcWinPcts(gameObj);
-        gameProcess.calcAccs(gameObj);
-        gameProcess.calcPhases(gameObj);
-
-        gameProcess.calcGameAccs(gameObj);
-
-        console.log(gameObj);
+        ));
+        
+        const game = await processGame(gameObj);
+        console.log(game);
     }
 
     //try {
@@ -56,5 +45,5 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
 
 const port = process.env.PORT || 5000;
 app.listen(port, () => {
-    console.log(`Server has started and is listening on port ${port}...`);
+    console.log("Server has started and is listening on port " + port.toString() + "...");
 });

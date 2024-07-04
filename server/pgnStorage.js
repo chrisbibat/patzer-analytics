@@ -6,7 +6,6 @@ import { v7 as uuidv7 } from "uuid";
 
 import * as chessjs from "chess.js";
 
-
 const tagRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g;
 
 
@@ -20,10 +19,10 @@ class pgnStorage {
         this.getDestination(req, file, (err, dest) => {
             if(err) { return cb(err); }
 
-            this.getFilename(req, file, async(err, name) => {
+            this.getFilename(req, file, async(err, dirName) => {
                 if(err) { return cb(err); }
 
-                try { await fs.promises.mkdir(dest + name, { recursive: true }); }
+                try { await fs.promises.mkdir(dest + dirName, { recursive: true }); }
                 catch(err) { console.log(err); }
 
                 const readStream = readln.createInterface({
@@ -42,10 +41,9 @@ class pgnStorage {
                         buf += EOL;
 
                         if(sectionsRead === 2) {                            
-                            const gameObj = pgn2gameObj(buf);   
-
+                            const gameObj = pgn2obj(buf);
                             await fs.promises.writeFile(
-                                dest + name + "/" + fileId.toString() + ".json",
+                                dest + dirName + "/" + fileId.toString() + ".json",
                                 JSON.stringify(gameObj)
                             );
             
@@ -60,17 +58,15 @@ class pgnStorage {
             
                 readStream.close();                
                 cb(null, {
-                    destination: dest,
-                    filename: name,
+                    dest,
+                    dirName,
                     numFiles: fileId
                 });
             });            
         });
     }
 
-    _removeFile(req, file, cb) {
-
-    }
+    //_removeFile(req, file, cb) {}
 }
 
 function queueDest(req, file, cb) {
@@ -81,14 +77,14 @@ function genDirName(req, file, cb) {
     cb(null, uuidv7());
 };
 
-function pgn2gameObj(pgn) {
+function pgn2obj(pgn) {
     const tagsList = [...pgn.matchAll(tagRegex)].map((group) => {
         return [group.at(1), group.at(2)];
     });
 
     const tags = Object.fromEntries(tagsList);
 
-    tags["UTCDate"].replace(".", "-");
+    tags["UTCDate"] = tags["UTCDate"].replace(/\./g, "-");
     tags["WhiteElo"] = parseInt(tags["WhiteElo"]);
     tags["BlackElo"] = parseInt(tags["BlackElo"]);
 
@@ -96,9 +92,20 @@ function pgn2gameObj(pgn) {
     delete tags["WhiteRatingDiff"];
     delete tags["BlackRatingDiff"];
 
-    delete Object.assign(tags, {"utcDate": tags["UTCDate"]})["UTCDate"];
-    delete Object.assign(tags, {"whiteElo": tags["WhiteElo"]})["WhiteElo"];
-    delete Object.assign(tags, {"blackElo": tags["BlackElo"]})["BlackElo"];
+    delete Object.assign(tags, { "event": tags["Event"] })["Event"];
+    delete Object.assign(tags, { "site": tags["Site"] })["Site"];
+    delete Object.assign(tags, { "white": tags["White"] })["White"];
+    delete Object.assign(tags, { "black": tags["Black"] })["Black"];
+    delete Object.assign(tags, { "result": tags["Result"] })["Result"];
+    delete Object.assign(tags, { "variant": tags["Variant"] })["Variant"];
+    delete Object.assign(tags, { "timeControl": tags["TimeControl"] })["TimeControl"];
+    delete Object.assign(tags, { "eco": tags["ECO"] })["ECO"];
+    delete Object.assign(tags, { "opening": tags["Opening"] })["Opening"];
+    delete Object.assign(tags, { "termination": tags["Termination"] })["Termination"];
+    delete Object.assign(tags, { "utcDate": tags["UTCDate"] })["UTCDate"];
+    delete Object.assign(tags, { "utcTime": tags["UTCTime"] })["UTCTime"];
+    delete Object.assign(tags, { "whiteElo": tags["WhiteElo"] })["WhiteElo"];
+    delete Object.assign(tags, { "blackElo": tags["BlackElo"] })["BlackElo"];
 
     const chess = new chessjs.Chess();
     chess.loadPgn(pgn);
@@ -114,15 +121,12 @@ function pgn2gameObj(pgn) {
         delete moves.at(n)["before"];
         delete moves.at(n)["captured"];
 
-        delete Object.assign(moves.at(n), {"fen": moves.at(n)["after"]})["after"];
+        delete Object.assign(moves.at(n), { "fen": moves.at(n)["after"] })["after"];
     }
 
-    return {
-        tags,
-        moves
-    };
+    return { tags, moves };
 };
 
-export default function() {
+export default () => {
     return new pgnStorage();
 };
