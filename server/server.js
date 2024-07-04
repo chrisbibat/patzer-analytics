@@ -12,15 +12,9 @@ import pgnStorage from "./pgnStorage.js";
 import * as gameProcess from "./gameProcess.js";
 import * as db from "./db/index.js";
 
-const storage = pgnStorage({});
+const storage = pgnStorage();
 
-const upload = multer({
-    storage
-    //limits: {
-    //    files: 1,
-    //    fileSize: 1048576
-    //}
-});
+const upload = multer({ storage });
 
 const app = express();
 
@@ -31,13 +25,13 @@ app.use(express.json());
 app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {    
     //console.log(req.file.destination + req.file.filename + "/" + n + ".json");
 
-    for(var n = 0; n < req.file.numGames; n++) {
+    for(let n = 0; n < req.file.numFiles; n++) {
         const game = await fs.promises.readFile(
             req.file.destination + req.file.filename + "/" + n + ".json",
-            {encoding: "utf8"}            
+            { encoding: "utf8" }            
         );
 
-        var gameObj = JSON.parse(game);
+        let gameObj = JSON.parse(game);
 
         await gameProcess.calcEvals(gameObj);
         gameProcess.calcWinPcts(gameObj);

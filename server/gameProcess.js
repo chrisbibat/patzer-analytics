@@ -33,16 +33,18 @@ export function calcAccs(gameObj) {
     let prevWinPct = 50.00;
 
     for(let n = 0; n < gameObj.moves.length; n++) {
-        gameObj.moves[n].acc = clamp(calcAcc(gameObj.moves[n].winPct, prevWinPct), 0, 100);
+        gameObj.moves[n].acc = calcAcc(gameObj.moves[n].winPct, prevWinPct);
+        gameObj.moves[n].acc = clamp(gameObj.moves[n].acc, 0, 100);
+
         prevWinPct = gameObj.moves[n].winPct;
     }
 };
 
-export function calcPhases (gameObj) {
+export function calcPhases(gameObj) {
     let phase = OPEN_PHASE;
 
     for(let n = 0; n < gameObj.moves.length; n++) {
-        const npm = nonPawnMat(gameObj.moves[n].fen);
+        const npm = getNonPawnMat(gameObj.moves[n].fen);
 
         if(phase === OPEN_PHASE && npm < MG_VAL_LIMIT) {
             phase = MID_PHASE;
@@ -90,7 +92,7 @@ function calcAcc(winPct, prevWinPct) {
     return Math.round(((103.1668 * Math.E ** (-0.04354 * ((100 - prevWinPct) - winPct)) - 3.1669) + Number.EPSILON) * 100) / 100;
 }
 
-function nonPawnMat(fen) {
+function getNonPawnMat(fen) {
     var npm = 0;
 
     for(const ch of fen) {

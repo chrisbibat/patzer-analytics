@@ -4,7 +4,6 @@ CREATE TABLE IF NOT EXISTS games(
 
 	event VARCHAR,
 	site VARCHAR,
-	link VARCHAR
 
 	white VARCHAR(32) NOT NULL,
 	black VARCHAR(32) NOT NULL,

@@ -1,113 +1,120 @@
 import * as fs from "fs";
 import * as readln from "readline";
+import { EOL } from "os";
 
 import { v7 as uuidv7 } from "uuid";
 
 import * as chessjs from "chess.js";
 
 
-const defaultDest = (req, file, cb) => {
-    cb(null, "temp/");
-};
+const tagRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g;
 
-const defaultFilename = (req, file, cb) => {
-    cb(null, uuidv7());
-};
 
 class pgnStorage {
-    constructor(options) {
-        this.getDestination = (options.destination || defaultDest);
-        this.getFilename = (options.filename || defaultFilename);
+    constructor() {
+        this.getDestination = queueDest;
+        this.getFilename = genDirName;
     }
 
     _handleFile(req, file, cb) {
         this.getDestination(req, file, (err, dest) => {
-            if(err) {
-                return cb(err);
-            }
+            if(err) { return cb(err); }
 
             this.getFilename(req, file, async(err, name) => {
-                if(err) {
-                    return cb(err);
-                }
+                if(err) { return cb(err); }
 
-                try {
-                    await fs.promises.mkdir(dest + name, {recursive: true});
-                } catch(err) {
-                    console.log(err);
-                }
+                try { await fs.promises.mkdir(dest + name, { recursive: true }); }
+                catch(err) { console.log(err); }
 
                 const readStream = readln.createInterface({
                     input: file.stream,
                     crlfDelay: Infinity
                 });
 
-                var buf = "";
-
-                var chunkId = 0;
-                var sectionsRead = 0;
+                let buf = "";
+                let fileId = 0;
+                let sectionsRead = 0;                
                 for await(const line of readStream) {
-                    if(buf === "") {
-                        if(line !== "") {
-                            buf += line + "\n";
-                        }
-                    } else if(line === "") {
-                        sectionsRead++;
-            
-                        buf += "\n"
-                        if(sectionsRead === 2) {
-                            const gameObj = pgn2gameObj(buf);
+                    if(buf.length === 0) {
+                        if(line.length > 0) { buf += line + EOL; }
+                    } else if(line.length === 0) {
+                        sectionsRead++;            
+                        buf += EOL;
+
+                        if(sectionsRead === 2) {                            
+                            const gameObj = pgn2gameObj(buf);   
+
                             await fs.promises.writeFile(
-                                dest + name + "/" + chunkId.toString() + ".json",
+                                dest + name + "/" + fileId.toString() + ".json",
                                 JSON.stringify(gameObj)
                             );
             
-                            buf = "";
-            
-                            chunkId++;
+                            buf = "";            
+                            fileId++;
                             sectionsRead = 0;
                         }
                     } else {
-                        buf += line + "\n";
+                        buf += line + EOL;
                     }
                 }
             
-                readStream.close();
-                
+                readStream.close();                
                 cb(null, {
                     destination: dest,
                     filename: name,
-                    numGames: chunkId
+                    numFiles: fileId
                 });
             });            
         });
     }
 
-    _removeFile(req, file, cb) {}
+    _removeFile(req, file, cb) {
+
+    }
 }
 
-const pgn2gameObj = (pgn) => {
-    const tagsList = [...pgn.matchAll(/\[([A-Za-z_]+) \"(.+)\"\]/g)].map((group) => {
-        return [[group[1]], group[2]];
+function queueDest(req, file, cb) {
+    cb(null, "queue/");
+};
+
+function genDirName(req, file, cb) {
+    cb(null, uuidv7());
+};
+
+function pgn2gameObj(pgn) {
+    const tagsList = [...pgn.matchAll(tagRegex)].map((group) => {
+        return [group.at(1), group.at(2)];
     });
 
     const tags = Object.fromEntries(tagsList);
 
+    tags["UTCDate"].replace(".", "-");
+    tags["WhiteElo"] = parseInt(tags["WhiteElo"]);
+    tags["BlackElo"] = parseInt(tags["BlackElo"]);
+
+    delete tags["Date"];
+    delete tags["WhiteRatingDiff"];
+    delete tags["BlackRatingDiff"];
+
+    delete Object.assign(tags, {"utcDate": tags["UTCDate"]})["UTCDate"];
+    delete Object.assign(tags, {"whiteElo": tags["WhiteElo"]})["WhiteElo"];
+    delete Object.assign(tags, {"blackElo": tags["BlackElo"]})["BlackElo"];
+
     const chess = new chessjs.Chess();
-
     chess.loadPgn(pgn);
-    var moves = chess.history({verbose: true})
-    for(var n = 0; n < moves.length; n++) {
-        moves[n].moveNum = (n + 1) % 2 === 0 ? (n + 1) / 2 : (n + 2) / 2;
 
-        delete moves[n].piece;
-        delete moves[n].from;
-        delete moves[n].to;
-        delete moves[n].flags;
-        delete moves[n].before;
-        delete moves[n].captured;
+    let moves = chess.history({ verbose: true });
+    for(let n = 0; n < moves.length; n++) {
+        moves.at(n).moveNum = (n + 1) % 2 === 0 ? (n + 1) / 2 : (n + 2) / 2;
 
-        delete Object.assign(moves[n], {"fen": moves[n].after}).after;
+        delete moves.at(n)["piece"];
+        delete moves.at(n)["from"];
+        delete moves.at(n)["to"];
+        delete moves.at(n)["flags"];
+        delete moves.at(n)["before"];
+        delete moves.at(n)["captured"];
+
+        delete Object.assign(moves.at(n), {"fen": moves.at(n)["after"]})["after"];
     }
 
     return {
@@ -116,6 +123,6 @@ const pgn2gameObj = (pgn) => {
     };
 };
 
-export default (options) => {
-    return new pgnStorage(options);
+export default function() {
+    return new pgnStorage();
 };
