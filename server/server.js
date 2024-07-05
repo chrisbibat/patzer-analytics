@@ -31,7 +31,7 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
         const { tags, halfMoves } = await processGame(gameObj);
 
         try {
-            const res = await db.query(
+            const tagsRes = await db.query(
                 "INSERT INTO \
                 \
                 games \
@@ -47,7 +47,7 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
                 ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, \
                 $11, $12, $13, $14, $15, $16, $17) \
                 \
-                RETURNING id;",
+                RETURNING *;",
                 [tags["hash"], tags["event"], tags["site"],
                 tags["white"], tags["black"], tags["result"],
                 tags["utcDate"], tags["utcTime"],
@@ -57,24 +57,41 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
                 tags["whiteAcc"], tags["blackAcc"]]
             );
 
-            console.log(res);
+            const gameId = parseInt(tagsRes["rows"].at(0)["id"]);
+
+            const halfMovesRes = await Promise.all(halfMoves.map(async(halfMove) => {
+                return await db.query(
+                    "INSERT INTO \
+                    \
+                    half_moves \
+                    (game_id, move_num, color, \
+                    san, lan, fen, \
+                    cps, mate, \
+                    win_pct, acc, phase) \
+                    \
+                    VALUES \
+                    ($1, $2, $3, $4, $5, \
+                    $6, $7, $8, $9, $10, $11) \
+                    \
+                    RETURNING *;",
+                    [gameId, halfMove["moveNum"], halfMove["color"],
+                    halfMove["san"], halfMove["lan"], halfMove["fen"],
+                    halfMove["cps"], halfMove["mate"],
+                    halfMove["winPct"], halfMove["acc"], halfMove["phase"]]
+                );
+            }));
+
+            console.log(tagsRes["rows"].at(0));
+            for(const halfMoveRes of halfMovesRes) {
+                console.log(halfMoveRes["rows"].at(0));
+            }           
         
-            res.status(200).json({
-                status: "test"
-            });
+            //tagsRes.status(200).json({
+            //    status: "test"
+            //});
         } catch(err) {
             console.log(err);
         }
-
-        //try {
-        //    const ret = await db.query("");
-        //
-        //    res.status(200).json({
-        //        status: "test"
-        //    });
-        //} catch(err) {
-        //    console.log(err);
-        //}
     }
 });
 

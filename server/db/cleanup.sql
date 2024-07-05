@@ -1,3 +1,4 @@
 TRUNCATE TABLE games CASCADE;
-
 ALTER SEQUENCE games_id_seq RESTART;
+
+TRUNCATE TABLE half_moves;
