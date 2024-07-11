@@ -10,7 +10,7 @@ import multer from "multer";
 import gameStore from "./gameStore.js";
 
 import procGame from "./gameProc.js";
-import * as db from "./db/index.js";
+import * as db from "./database/index.js";
 
 const storage = gameStore();
 const upload = multer({ storage });
