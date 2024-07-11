@@ -28,7 +28,7 @@ export async function processGame(gameObj) {
         tags["utcDate"],
         tags["utcTime"],
         ...halfMoves.map((halfMove) => { return halfMove["san"]; })
-    ].join("").replace(/\s+/g, '');
+    ].join("").replace(/\s+/g, "");
 
     const hash = uuidv5(
         hashName,
@@ -40,27 +40,26 @@ export async function processGame(gameObj) {
     const accs = calcAccs(winPcts);
     const phases = calcPhases(halfMoves);
 
-    const finalHalfMoves = halfMoves.map((_, n) => {
-        return {
-            ...halfMoves.at(n),
-            ...evals.at(n),
-            winPct: winPcts.at(n),
-            acc: accs.at(n),
-            phase: phases.at(n)
-        };
-    });
-
     const [ whiteAcc, blackAcc ] = calcGameAccs(halfMoves, accs);     
 
     return {
-        tags: {hash, ...tags, whiteAcc, blackAcc},
-        halfMoves: finalHalfMoves
+        tags: { hash, ...tags, whiteAcc, blackAcc },
+        halfMoves: halfMoves.map((_, n) => {
+            return {
+                ...halfMoves.at(n),
+                ...evals.at(n),
+                winPct: winPcts.at(n),
+                acc: accs.at(n),
+                phase: phases.at(n)
+            };
+        })
     };
 }
 
 
 async function calcEvals(halfMoves) {
     let evals = [];
+
     for(const halfMove of halfMoves) {
         const evalObj = await uci.evalPos(halfMove["fen"]);
         evals.push({ mate: evalObj.mate, cps: evalObj.cps });
@@ -71,7 +70,10 @@ async function calcEvals(halfMoves) {
 
 function calcWinPcts(evals) {
     let winPcts = [];
-    for(const evalu of evals) { winPcts.push(calcWinPct(evalu["cps"])); }
+
+    for(const evalu of evals) {
+        winPcts.push(calcWinPct(evalu["cps"]));
+    }
 
     return winPcts;
 };
@@ -114,8 +116,11 @@ function calcGameAccs(halfMoves, accs) {
     let blackAccSum = 0;
 
     for(let n = 0; n < halfMoves.length; n++) {
-        if(halfMoves.at(n)["color"] === "w") { whiteAccSum += accs.at(n); }
-        else if(halfMoves.at(n)["color"] === "b") { blackAccSum += accs.at(n); }
+        if(halfMoves.at(n)["color"] === "w") {
+            whiteAccSum += accs.at(n);
+        } else if(halfMoves.at(n)["color"] === "b") {
+            blackAccSum += accs.at(n);
+        }
     }
 
     const numWhiteHalfMoves =
@@ -124,8 +129,11 @@ function calcGameAccs(halfMoves, accs) {
     const numBlackHalfMoves =
         halfMoves.length % 2 === 0 ? halfMoves.length / 2 : (halfMoves.length - 1) / 2;
 
-    const whiteAcc = Math.round(((whiteAccSum / numWhiteHalfMoves) + Number.EPSILON) * 100) / 100;
-    const blackAcc = Math.round(((blackAccSum / numBlackHalfMoves) + Number.EPSILON) * 100) / 100;
+    const whiteAcc =
+        Math.round(((whiteAccSum / numWhiteHalfMoves) + Number.EPSILON) * 100) / 100;
+    
+    const blackAcc =
+        Math.round(((blackAccSum / numBlackHalfMoves) + Number.EPSILON) * 100) / 100;
 
     return [ whiteAcc, blackAcc ];
 };
@@ -136,15 +144,20 @@ function clamp(n, minN, maxN) {
 };
 
 function calcWinPct(cps) {
-    return Math.round(((50 + 50 * (2 / (1 + Math.E ** (-0.00368208 * cps)) - 1)) + Number.EPSILON) * 100) / 100;
+    return Math.round(
+        ((50 + 50 * (2 / (1 + Math.E ** (-0.00368208 * cps)) - 1)) + Number.EPSILON)
+    * 100) / 100;
 }
 
 function calcAcc(winPct, prevWinPct) {
-    return Math.round(((103.1668 * Math.E ** (-0.04354 * ((100 - prevWinPct) - winPct)) - 3.1669) + Number.EPSILON) * 100) / 100;
+    return Math.round(
+        ((103.1668 * Math.E ** (-0.04354 * ((100 - prevWinPct) - winPct)) - 3.1669) + Number.EPSILON)
+    * 100) / 100;
 }
 
 function getNonPawnMat(fen) {
     let npm = 0;
+
     for(const ch of fen) {
         switch(ch.toLowerCase()) {
             case "n":

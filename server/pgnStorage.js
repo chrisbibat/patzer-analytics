@@ -20,13 +20,20 @@ class pgnStorage {
 
     _handleFile(req, file, cb) {
         this.getDestination(req, file, (err, dest) => {
-            if(err) { return cb(err); }
+            if(err) {
+                return cb(err);
+            }
 
             this.getFilename(req, file, async(err, dirName) => {
-                if(err) { return cb(err); }
+                if(err) {
+                    return cb(err);
+                }
 
-                try { await fs.promises.mkdir(dest + dirName, { recursive: true }); }
-                catch(err) { console.log(err); }
+                try {
+                    await fs.promises.mkdir(dest + dirName, { recursive: true });
+                } catch(err) {
+                    console.log(err);
+                }
 
                 const readStream = readln.createInterface({
                     input: file.stream,
@@ -35,16 +42,20 @@ class pgnStorage {
 
                 let buf = "";
                 let fileId = 0;
-                let sectionsRead = 0;                
+                let sectionsRead = 0;
+
                 for await(const line of readStream) {
                     if(buf.length === 0) {
-                        if(line.length > 0) { buf += line + EOL; }
+                        if(line.length > 0) {
+                            buf += line + EOL;
+                        }                        
                     } else if(line.length === 0) {
                         sectionsRead++;            
                         buf += EOL;
 
                         if(sectionsRead === 2) {                            
                             const gameObj = pgn2obj(buf);
+
                             await fs.promises.writeFile(
                                 dest + dirName + "/" + fileId.toString() + ".json",
                                 JSON.stringify(gameObj)
@@ -59,7 +70,8 @@ class pgnStorage {
                     }
                 }
             
-                readStream.close();                
+                readStream.close();
+
                 cb(null, {
                     dest,
                     dirName,
@@ -114,6 +126,7 @@ function pgn2obj(pgn) {
     chess.loadPgn(pgn);
 
     let halfMoves = chess.history({ verbose: true });
+    
     for(let n = 0; n < halfMoves.length; n++) {
         halfMoves.at(n).moveNum = (n + 1) % 2 === 0 ? (n + 1) / 2 : (n + 2) / 2;
 

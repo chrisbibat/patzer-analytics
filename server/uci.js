@@ -9,9 +9,9 @@ const BEST_REGEX = /bestmove[\s\S]*/;
 
 const MATE_CPS_VAL = 16384;
 
-
 const uci = spawn(process.env.UCI_ENGINE_PATH);
 const depth = process.env.UCI_ENGINE_DEPTH;
+
 
 sendCmd("isready");
 const isready = await getOutUntil((line) => line === "readyok");
@@ -20,9 +20,9 @@ console.log("Stockfish " + (isready ? "Ready..." : "Error."));
 
 export async function evalPos(fen) {
     sendCmd("position fen " + fen);
-
     sendCmd("go depth " + depth);
-    const out = await getOutUntil((line) => BEST_REGEX.test(line));
+
+    const out = await getOutUntil((line) => { return BEST_REGEX.test(line) });
 
     const evalInfo = out.at(-2);
     const evalMatch = evalInfo.match(SCORE_REGEX);
@@ -32,6 +32,7 @@ export async function evalPos(fen) {
 
     let mate = null;
     let cps = 0;
+
     if(evalType == "mate") {
         mate = Object.is(evalVal, -0) ? 0 : evalVal;
         cps = (mate >= 0 ? MATE_CPS_VAL : -MATE_CPS_VAL) - mate;
@@ -55,11 +56,16 @@ async function getOutUntil(condition) {
 
     await new Promise((resolve, reject) => {
         reject_ref = reject;
+
         listener = (data) => {
             const output = data.toString().trim().split(EOL);
-            for(const line of output) { lines.push(line); }
+            for(const line of output) {
+                lines.push(line);
+            }
 
-            if(condition(lines.at(-1))) { resolve(); }
+            if(condition(lines.at(-1))) {
+                resolve();
+            }
         }
 
         uci.stdout.on("data", listener);

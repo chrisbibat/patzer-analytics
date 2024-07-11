@@ -79,16 +79,13 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
                     halfMove["cps"], halfMove["mate"],
                     halfMove["winPct"], halfMove["acc"], halfMove["phase"]]
                 );
-            }));
-
-            console.log(tagsRes["rows"].at(0));
-            for(const halfMoveRes of halfMovesRes) {
-                console.log(halfMoveRes["rows"].at(0));
-            }           
+            }));        
         
             //tagsRes.status(200).json({
             //    status: "test"
             //});
+
+            console.log("Game " + (n + 1).toString() + " processed...");
         } catch(err) {
             console.log(err);
         }
