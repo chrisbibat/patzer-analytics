@@ -17,7 +17,7 @@ const MID_PHASE = "m";
 const END_PHASE = "e";
 
 
-export async function processGame(gameObj) {
+async function procGame(gameObj) {
     const { tags, halfMoves } = gameObj;
 
     const hashName = [
@@ -123,17 +123,17 @@ function calcGameAccs(halfMoves, accs) {
         }
     }
 
-    const numWhiteHalfMoves =
+    const whiteHalfMoveSum =
         halfMoves.length % 2 === 0 ? halfMoves.length / 2 : ((halfMoves.length - 1) / 2) + 1;
     
-    const numBlackHalfMoves =
+    const blackHalfMoveSum =
         halfMoves.length % 2 === 0 ? halfMoves.length / 2 : (halfMoves.length - 1) / 2;
 
     const whiteAcc =
-        Math.round(((whiteAccSum / numWhiteHalfMoves) + Number.EPSILON) * 100) / 100;
+        Math.round(((whiteAccSum / whiteHalfMoveSum) + Number.EPSILON) * 100) / 100;
     
     const blackAcc =
-        Math.round(((blackAccSum / numBlackHalfMoves) + Number.EPSILON) * 100) / 100;
+        Math.round(((blackAccSum / blackHalfMoveSum) + Number.EPSILON) * 100) / 100;
 
     return [ whiteAcc, blackAcc ];
 };
@@ -179,3 +179,5 @@ function getNonPawnMat(fen) {
 
     return npm;
 };
+
+export default procGame;

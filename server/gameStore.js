@@ -12,7 +12,7 @@ import * as chessjs from "chess.js";
 const tagRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g;
 
 
-class pgnStorage {
+class gameStore {
     constructor() {
         this.getDestination = queueDest;
         this.getFilename = genDirName;
@@ -144,5 +144,5 @@ function pgn2obj(pgn) {
 };
 
 export default () => {
-    return new pgnStorage();
+    return new gameStore();
 };

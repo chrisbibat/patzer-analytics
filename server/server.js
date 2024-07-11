@@ -7,12 +7,12 @@ import express from "express";
 import cors from "cors";
 
 import multer from "multer";
-import pgnStorage from "./pgnStorage.js";
+import gameStore from "./gameStore.js";
 
-import { processGame } from "./gameProcess.js";
+import procGame from "./gameProc.js";
 import * as db from "./db/index.js";
 
-const storage = pgnStorage();
+const storage = gameStore();
 const upload = multer({ storage });
 
 const app = express();
@@ -28,7 +28,7 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
             { encoding: "utf8" }            
         ));
         
-        const { tags, halfMoves } = await processGame(gameObj);
+        const { tags, halfMoves } = await procGame(gameObj);
 
         try {
             const tagsRes = await db.query(
