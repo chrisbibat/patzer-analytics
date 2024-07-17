@@ -1,6 +1,5 @@
 CREATE TABLE IF NOT EXISTS games(
-	id BIGSERIAL PRIMARY KEY,
-	hash UUID UNIQUE NOT NULL,
+	id UUID PRIMARY KEY,
 
 	event VARCHAR,
 	site VARCHAR,
@@ -10,26 +9,25 @@ CREATE TABLE IF NOT EXISTS games(
 
 	result VARCHAR NOT NULL,
 
-	utc_date DATE NOT NULL,
-	utc_time TIME NOT NULL,
+	utc_timestamp DATE NOT NULL
 
 	white_elo SMALLINT NOT NULL,
 	black_elo SMALLINT NOT NULL,
 
-	variant VARCHAR(32),
+	variant VARCHAR(32) NOT NULL,
 	time_control VARCHAR(16),
 
 	eco VARCHAR(3) NOT NULL,
 	opening VARCHAR(64) NOT NULL,
 
-	termination VARCHAR(64),
+	termination VARCHAR(32),
 
 	white_acc NUMERIC NOT NULL,
 	black_acc NUMERIC NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS half_moves(
-	game_id BIGINT NOT NULL REFERENCES games(id),
+	game_id UUID NOT NULL REFERENCES games(id),
 
 	move_num SMALLINT NOT NULL,
 	color VARCHAR(1) NOT NULL,
@@ -48,11 +46,11 @@ CREATE TABLE IF NOT EXISTS half_moves(
 );
 
 CREATE TABLE IF NOT EXISTS users(
-    id SERIAL PRIMARY KEY,
-
-    name VARCHAR(32) UNIQUE NOT NULL,
+    name VARCHAR(32) PRIMARY KEY,
 
     lichess_name VARCHAR(32),
     chess_com_name VARCHAR(32),    
     CHECK ((lichess_name IS NOT NULL) OR (chess_com_name IS NOT NULL))
 );
+
+INSERT INTO users(name, lichess_name) VALUES('seabass', 'seabass927');

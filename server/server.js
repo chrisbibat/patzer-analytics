@@ -10,7 +10,7 @@ import multer from "multer";
 import gameStore from "./gameStore.js";
 
 import procGame from "./gameProc.js";
-import * as db from "./database/index.js";
+import * as database from "./database/index.js";
 
 const storage = gameStore();
 const upload = multer({ storage });
@@ -20,6 +20,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+
+app.get("/api/v1/stats/:user", async(req, res) => {
+    //try {
+    //
+    //    res.status(200).json({
+    //        status: "success",
+    //    });
+    //} catch(err) {
+    //    console.log(err);
+    //}
+});
 
 app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {    
     for(let n = 0; n < req.file.numFiles; n++) {
@@ -31,7 +42,7 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
         const { tags, halfMoves } = await procGame(gameObj);
 
         try {
-            const tagsRes = await db.query(
+            const tagsRes = await database.query(
                 "INSERT INTO \
                 \
                 games \
@@ -60,7 +71,7 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
             const gameId = parseInt(tagsRes["rows"].at(0)["id"]);
 
             const halfMovesRes = await Promise.all(halfMoves.map(async(halfMove) => {
-                return await db.query(
+                return await database.query(
                     "INSERT INTO \
                     \
                     half_moves \
@@ -79,11 +90,7 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
                     halfMove["cps"], halfMove["mate"],
                     halfMove["winPct"], halfMove["acc"], halfMove["phase"]]
                 );
-            }));        
-        
-            //tagsRes.status(200).json({
-            //    status: "test"
-            //});
+            }));
 
             console.log("Game " + (n + 1).toString() + " processed...");
         } catch(err) {

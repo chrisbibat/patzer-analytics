@@ -4,17 +4,23 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import PgnUpload from "./routes/PgnUpload";
 import { PgnUploadContextProvider } from "./context/PgnUploadContext";
 
+import Stats from "./routes/Stats";
+import { StatsContextProvider } from "./context/StatsContext";
+
 
 function App() {
-    return(
+    return(    
         <PgnUploadContextProvider>
+        <StatsContextProvider>
             <div>
                 <Router>
-                    <Routes>
-                        <Route path="/" element = { <PgnUpload/> }/>
+                    <Routes>                    
+                        <Route exact path = "/pgn-upload" element = { <PgnUpload/> }/>                   
+                        <Route exact path = "/stats/:user" element = { <Stats/> }/>             
                     </Routes>
                 </Router>
             </div>
+        </StatsContextProvider>
         </PgnUploadContextProvider>
     );
 };
