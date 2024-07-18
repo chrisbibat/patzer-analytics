@@ -32,8 +32,8 @@ app.get("/api/v1/stats/:user", async(req, res) => {
     //}
 });
 
-app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {    
-    for(let n = 0; n < req.file.numFiles; n++) {
+app.post("/api/v1/game-upload", upload.single("file"), async(req, res) => {    
+    /*for(let n = 0; n < req.file.numFiles; n++) {
         const gameObj = JSON.parse(await fs.promises.readFile(
             req.file.dest + req.file.dirName + "/" + n + ".json",
             { encoding: "utf8" }            
@@ -96,6 +96,14 @@ app.post("/api/v1/pgn-upload", upload.single("file"), async(req, res) => {
         } catch(err) {
             console.log(err);
         }
+    }*/
+
+    try {    
+        res.status(200).json({
+            status: "success",
+        });
+    } catch(err) {
+        console.log(err);
     }
 });
 

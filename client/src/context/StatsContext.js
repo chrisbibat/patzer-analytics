@@ -1,13 +1,13 @@
 import React, { useState, createContext } from "react";
 
-export const StatsContext = createContext();
+export const statsContext = createContext();
 
 export function StatsContextProvider(props) {
     const [ stats, setStats ] = useState({});
 
     return(
-        <StatsContext.Provider value = {{ stats, setStats }}>
+        <statsContext.Provider value = {{ stats, setStats }}>
             { props.children }
-        </StatsContext.Provider>
+        </statsContext.Provider>
     );
 };

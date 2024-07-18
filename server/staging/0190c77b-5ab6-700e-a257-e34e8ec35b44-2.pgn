@@ -1,0 +1,20 @@
+[Event "Rated blitz game"]
+[Site "https://lichess.org/T22NYqw0"]
+[Date "2024.06.02"]
+[White "seabass927"]
+[Black "Nivel_Zero"]
+[Result "1-0"]
+[UTCDate "2024.06.02"]
+[UTCTime "00:09:13"]
+[WhiteElo "2224"]
+[BlackElo "2280"]
+[WhiteRatingDiff "+7"]
+[BlackRatingDiff "-6"]
+[Variant "Standard"]
+[TimeControl "180+0"]
+[ECO "C03"]
+[Opening "French Defense: Tarrasch Variation"]
+[Termination "Normal"]
+
+1. e4 e6 2. d4 d5 3. Nd2 dxe4 4. Nxe4 Be7 5. Nf3 Nf6 6. Bd3 Nbd7 7. O-O Nxe4 8. Bxe4 Nf6 9. Bd3 c5 10. Be3 Qc7 11. dxc5 Bxc5 12. Bb5+ Bd7 13. Bxd7+ Nxd7 14. Bxc5 Qxc5 15. c3 O-O-O 16. b4 Qc7 17. Qa4 Kb8 18. Rfc1 Nb6 19. Qb3 Nc4 20. a4 e5 21. b5 e4 22. Nd4 e3 23. Ra2 Rhe8 24. Re2 exf2+ 25. Rxf2 f6 26. Nc6+ bxc6 27. Qxc4 cxb5 28. Qxb5+ Ka8 29. Rb1 Re5 30. Qa6 Rd6 31. Qf1 Red5 32. Rfb2 Qd8 33. Qf3 Qc7 34. Rb5 Rb6 35. Qxd5+ Kb8 36. Rxb6+ axb6 37. c4 Ka7 38. c5 Qxc5+ 39. Qxc5 bxc5 40. Kf2 Ka6 41. Ke3 Ka5 42. Kd3 Kxa4 43. Kc4 f5 44. Ra1# 1-0
+

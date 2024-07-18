@@ -1,9 +1,9 @@
 import React, { useContext, useState } from "react";
-import PgnUploadApi from "../api/PgnUploadApi";
-import { PgnUploadContext } from "../context/PgnUploadContext";
+import gameUploadApi from "../api/GameUploadApi";
+import { gameUploadContext } from "../context/GameUploadContext";
 
-function PgnUpload(props) {
-    const { file, setFile } = useContext(PgnUploadContext);
+function GameUpload(props) {
+    const { file, setFile } = useContext(gameUploadContext);
     const [ uploadComplete, setUploadComplete ] = useState(false);
 
     function handleFile(event) {
@@ -21,7 +21,7 @@ function PgnUpload(props) {
         fileForm.append("file", file, file.name);
 
         try {
-            PgnUploadApi.post("/", fileForm);
+            gameUploadApi.post("/", fileForm);
         } catch(err) {
             console.log(err);
         }
@@ -31,7 +31,8 @@ function PgnUpload(props) {
 
     return(
         <div>
-            <h1>Upload PGN File</h1>
+            <h1>Upload Games</h1>
+            <p>You may upload a PGN file of your games below.</p>
             <form encType = "multipart/form-data" onSubmit = { handleSubmit }>
                 <input onChange = { handleFile } type = "file" name = "file"/>
                 <br></br>
@@ -43,4 +44,4 @@ function PgnUpload(props) {
     );
 };
 
-export default PgnUpload;
+export default GameUpload;

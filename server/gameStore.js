@@ -1,21 +1,20 @@
 import dotenv from "dotenv";
 dotenv.config();
 
+import { EOL } from "os";
 import * as fs from "fs";
 import * as readln from "readline";
-import { EOL } from "os";
 
 import { v7 as uuidv7 } from "uuid";
 
-import * as chessjs from "chess.js";
-
-const tagRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g;
+const tagRegex = /\[(?:[A-Za-z_]+) \"(?:.+)\"\]/;
+const movesRegex = /(?:\d+\. (?:O-O(?:-O)? |(?:[NBRQK](?:[a-h]|[1-8])?[a-h]?|[a-h])[1-8]?(?:=[NBRQ])?(?:x[a-h][1-8](?:=[NBRQ])?)?(?:\+|#)? ){1,2})+(?:1-0|0-1|1\/2-1\/2|\*)/;
 
 
 class gameStore {
     constructor() {
-        this.getDestination = queueDest;
-        this.getFilename = genDirName;
+        this.getDestination = getDest;
+        this.getFilename = getFileBaseName;
     }
 
     _handleFile(req, file, cb) {
@@ -24,15 +23,9 @@ class gameStore {
                 return cb(err);
             }
 
-            this.getFilename(req, file, async(err, dirName) => {
+            this.getFilename(req, file, async(err, baseName) => {
                 if(err) {
                     return cb(err);
-                }
-
-                try {
-                    await fs.promises.mkdir(dest + dirName, { recursive: true });
-                } catch(err) {
-                    console.log(err);
                 }
 
                 const readStream = readln.createInterface({
@@ -40,55 +33,63 @@ class gameStore {
                     crlfDelay: Infinity
                 });
 
-                let buf = "";
-                let fileId = 0;
+                let game = "";
+                let section = "";
+
                 let sectionsRead = 0;
+                let fileId = 0;
 
                 for await(const line of readStream) {
-                    if(buf.length === 0) {
+                    if(section.length === 0) {
                         if(line.length > 0) {
-                            buf += line + EOL;
-                        }                        
+                            section += line + EOL;
+                        }
                     } else if(line.length === 0) {
-                        sectionsRead++;            
-                        buf += EOL;
+                        if(!(tagRegex.test(section) || movesRegex.test(section))) {
+                            console.log("Not a valid PGN file. Rejecting...");
 
-                        if(sectionsRead === 2) {                            
-                            const gameObj = pgn2obj(buf);
+                            return cb(null, {});
+                        }
 
+                        game += section + EOL;
+                        section = "";
+
+                        sectionsRead++;
+
+                        if(sectionsRead === 2) {
                             await fs.promises.writeFile(
-                                dest + dirName + "/" + fileId.toString() + ".json",
-                                JSON.stringify(gameObj)
+                                dest + baseName + "-" + fileId.toString() + ".pgn",
+                                game
                             );
             
-                            buf = "";            
-                            fileId++;
+                            game = "";
+                            section = "";
+                            
                             sectionsRead = 0;
+                            fileId++;
                         }
                     } else {
-                        buf += line + EOL;
+                        section += line + EOL;
                     }
                 }
             
                 readStream.close();
 
-                cb(null, {
-                    dest,
-                    dirName,
-                    numFiles: fileId
-                });
+                cb(null, { dest, name: baseName + fileId });
             });            
         });
     }
 
-    //_removeFile(req, file, cb) {}
+    _removeFile(req, file, cb) {
+        fs.unlink(file.dest + file.name, cb);
+    }
 }
 
-function queueDest(req, file, cb) {
-    cb(null, process.env.PROC_QUEUE_PATH);
+function getDest(req, file, cb) {
+    cb(null, process.env.GAME_STAGING_PATH);
 };
 
-function genDirName(req, file, cb) {
+function getFileBaseName(req, file, cb) {
     cb(null, uuidv7());
 };
 

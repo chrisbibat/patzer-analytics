@@ -2,12 +2,12 @@ import React, { useContext, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import StatsApi from "../api/StatsApi";
-import { StatsContext } from "../context/StatsContext";
+import { statsContext } from "../context/StatsContext";
 
 
 function Stats(props) {
     const { user } = useParams();
-    const { stats, setStats } = useContext(StatsContext);
+    const { stats, setStats } = useContext(statsContext);
     
     async function fetchData() {
         try {
