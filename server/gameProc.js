@@ -1,8 +1,9 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import { v5 as uuidv5 } from "uuid";
 import * as uci from "./uci.js";
+
+import { v5 as uuidv5 } from "uuid";
 
 const N_VAL = 781;
 const B_VAL = 825;

@@ -1,14 +1,35 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import { EOL } from "os";
-import * as fs from "fs";
-import * as readln from "readline";
+import os from "os";
+import fs from "fs";
+import readline from "readline";
 
-import { v7 as uuidv7 } from "uuid";
+import { v5 as uuidv5, v7 as uuidv7 } from "uuid";
+import chessjs from "chess.js";
 
-const tagRegex = /\[(?:[A-Za-z_]+) \"(?:.+)\"\]/;
-const movesRegex = /(?:\d+\. (?:O-O(?:-O)? |(?:[NBRQK](?:[a-h]|[1-8])?[a-h]?|[a-h])[1-8]?(?:=[NBRQ])?(?:x[a-h][1-8](?:=[NBRQ])?)?(?:\+|#)? ){1,2})+(?:1-0|0-1|1\/2-1\/2|\*)/;
+import * as database from "./database/index.js";
+
+const checkTagsRegex = /(?:\[(?:[A-Za-z_]+) \"(?:.+)\"\](?:\r?\n)?)+/;
+const checkMovesRegex = /(?:\d+\. (?:O-O(?:-O)? |(?:[NBRQK](?:[a-h]|[1-8])?[a-h]?|[a-h])[1-8]?(?:=[NBRQ])?(?:x[a-h][1-8](?:=[NBRQ])?)?(?:\+|#)? ){1,2})+(?:1-0|0-1|1\/2-1\/2|\*)/;
+
+const captureTagsRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g
+
+
+let stageGameInterval;
+
+fs.watch(process.env.GAME_STAGING_PATH, async(eventType) => {
+    if(eventType === "rename") {
+        const stagingDir = await fs.promises.readdir(process.env.GAME_STAGING_PATH);
+
+        if(!stageGameInterval && stagingDir.length > 0) {
+            stageGameInterval = setInterval(stageNextGame, 250);
+        } else if(stageGameInterval && stagingDir.length === 0) {
+            clearInterval(stageGameInterval);
+            stageGameInterval = null;
+        }
+    }
+});
 
 
 class gameStore {
@@ -28,7 +49,7 @@ class gameStore {
                     return cb(err);
                 }
 
-                const readStream = readln.createInterface({
+                const readStream = readline.createInterface({
                     input: file.stream,
                     crlfDelay: Infinity
                 });
@@ -42,16 +63,16 @@ class gameStore {
                 for await(const line of readStream) {
                     if(section.length === 0) {
                         if(line.length > 0) {
-                            section += line + EOL;
+                            section += line + os.EOL;
                         }
                     } else if(line.length === 0) {
-                        if(!(tagRegex.test(section) || movesRegex.test(section))) {
+                        if(!(checkTagsRegex.test(section) || checkMovesRegex.test(section))) {
                             console.log("Not a valid PGN file. Rejecting...");
 
                             return cb(null, {});
                         }
 
-                        game += section + EOL;
+                        game += section + os.EOL;
                         section = "";
 
                         sectionsRead++;
@@ -69,7 +90,7 @@ class gameStore {
                             fileId++;
                         }
                     } else {
-                        section += line + EOL;
+                        section += line + os.EOL;
                     }
                 }
             
@@ -93,8 +114,88 @@ function getFileBaseName(req, file, cb) {
     cb(null, uuidv7());
 };
 
-function pgn2obj(pgn) {
-    const tagsList = [...pgn.matchAll(tagRegex)].map((group) => {
+
+async function stageNextGame() {
+    const filename = (await fs.promises.readdir(process.env.GAME_STAGING_PATH)).at(0);
+
+    const game = await fs.promises.readFile(
+        process.env.GAME_STAGING_PATH + filename,
+        { encoding: "utf8" }            
+    );
+
+    const { tags, halfmoves } = pgn2obj(game);
+
+    const gameHashName = [
+        tags["white"],
+        tags["black"],
+        tags["utcDate"],
+        tags["utcTime"],
+        ...halfmoves.map((halfmove) => { return halfmove["san"]; })
+    ].join("").replace(/\s+/g, "");
+
+    const gameId = uuidv5(
+        gameHashName,
+        process.env.PA_NAMESPACE,
+    );
+
+    try {
+        await database.query(
+            "INSERT INTO \
+            games \
+            (id, event, site, \
+            white, black, result, \
+            utc_date, utc_time, \
+            white_elo, black_elo, \
+            variant, time_control, \
+            eco, opening, termination) \
+            VALUES \
+            ($1, $2, $3, $4, $5, $6, $7, $8, \
+            $9, $10, $11, $12, $13, $14, $15)",
+            [gameId, tags["event"], tags["site"],
+            tags["white"], tags["black"], tags["result"],
+            tags["utcDate"], tags["utcTime"],
+            tags["whiteElo"], tags["blackElo"],
+            tags["variant"], tags["timeControl"],
+            tags["eco"], tags["opening"], tags["termination"]]
+        );
+
+        await Promise.all(halfmoves.map(async(halfmove) => {
+            return await database.query(
+                "INSERT INTO \
+                half_moves \
+                (game_id, move_num, color, san) \
+                VALUES \
+                ($1, $2, $3, $4)",
+                [gameId, halfmove["moveNum"],
+                halfmove["color"], halfmove["san"]]
+            );
+        }));
+    } catch(err) {
+        console.log(err);
+    }
+
+    const moveData = {
+        gameId,
+        halfmoves: [...halfmoves.map((halfmove) => {
+            return {
+                moveNum: halfmove["moveNum"],
+                color: halfmove["color"],
+                lan: halfmove["lan"],
+                fen: halfmove["fen"]
+            } 
+        })],
+    };
+
+    await fs.promises.writeFile(
+        process.env.GAME_QUEUE_PATH + filename,
+        JSON.stringify(moveData)
+    );
+
+    await fs.promises.unlink(process.env.GAME_STAGING_PATH + filename);
+}
+
+function pgn2obj(game) {
+    const tagsList = [...game.matchAll(captureTagsRegex)].map((group) => {
         return [group.at(1), group.at(2)];
     });
 
@@ -124,25 +225,26 @@ function pgn2obj(pgn) {
     delete Object.assign(tags, { "blackElo": tags["BlackElo"] })["BlackElo"];
 
     const chess = new chessjs.Chess();
-    chess.loadPgn(pgn);
+    chess.loadPgn(game, { strict: true });
 
-    let halfMoves = chess.history({ verbose: true });
+    let halfmoves = chess.history({ verbose: true });
     
-    for(let n = 0; n < halfMoves.length; n++) {
-        halfMoves.at(n).moveNum = (n + 1) % 2 === 0 ? (n + 1) / 2 : (n + 2) / 2;
+    for(let n = 0; n < halfmoves.length; n++) {
+        halfmoves.at(n).moveNum = (n + 1) % 2 === 0 ? (n + 1) / 2 : (n + 2) / 2;
 
-        delete halfMoves.at(n)["piece"];
-        delete halfMoves.at(n)["from"];
-        delete halfMoves.at(n)["to"];
-        delete halfMoves.at(n)["flags"];
-        delete halfMoves.at(n)["before"];
-        delete halfMoves.at(n)["captured"];
+        delete halfmoves.at(n)["piece"];
+        delete halfmoves.at(n)["from"];
+        delete halfmoves.at(n)["to"];
+        delete halfmoves.at(n)["flags"];
+        delete halfmoves.at(n)["before"];
+        delete halfmoves.at(n)["captured"];
 
-        delete Object.assign(halfMoves.at(n), { "fen": halfMoves.at(n)["after"] })["after"];
+        delete Object.assign(halfmoves.at(n), { "fen": halfmoves.at(n)["after"] })["after"];
     }
 
-    return { tags, halfMoves };
+    return { tags, halfmoves };
 };
+
 
 export default () => {
     return new gameStore();
