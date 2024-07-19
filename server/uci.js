@@ -1,15 +1,15 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import { EOL } from "os";
-import { spawn } from "child_process";
+import os from "os";
+import child_process from "child_process";
 
 const SCORE_REGEX = /(cp|mate) (-?\d+)/;
 const BEST_REGEX = /bestmove[\s\S]*/;
 
 const MATE_CPS_VAL = 16384;
 
-const uci = spawn(process.env.UCI_ENGINE_PATH);
+const uci = child_process.spawn(process.env.UCI_ENGINE_PATH);
 const depth = process.env.UCI_ENGINE_DEPTH;
 
 
@@ -45,7 +45,7 @@ export async function evalPos(fen) {
 
 
 function sendCmd(cmd) {
-    uci.stdin.write(cmd + EOL);
+    uci.stdin.write(cmd + os.EOL);
 };
 
 async function getOutUntil(condition) {
@@ -58,7 +58,7 @@ async function getOutUntil(condition) {
         reject_ref = reject;
 
         listener = (data) => {
-            const output = data.toString().trim().split(EOL);
+            const output = data.toString().trim().split(os.EOL);
             for(const line of output) {
                 lines.push(line);
             }

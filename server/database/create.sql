@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS game_stats(
 );
 
 
-CREATE TABLE IF NOT EXISTS half_moves(
+CREATE TABLE IF NOT EXISTS halfmoves(
 	game_id UUID NOT NULL REFERENCES games(id),
 
 	move_num SMALLINT NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS half_moves(
 	san VARCHAR(8) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS half_move_stats(
+CREATE TABLE IF NOT EXISTS halfmove_stats(
 	game_id UUID NOT NULL REFERENCES games(id),
 
 	move_num SMALLINT NOT NULL,

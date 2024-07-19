@@ -1,6 +1,10 @@
-/*SELECT * FROM games;
-SELECT * FROM half_moves;
-SELECT * FROM users;*/
+SELECT * FROM games;
+SELECT * FROM game_stats;
+
+SELECT * FROM halfmoves;
+SELECT * FROM halfmove_stats;
+
+SELECT * FROM users;
 
 
 /* Overall ELO */
@@ -22,7 +26,7 @@ FROM(
 
 /* To Date */
 
-SELECT ROUND(AVG(q.elo), 2) as white_avg_elo
+/*SELECT ROUND(AVG(q.elo), 2) as white_avg_elo
 FROM(
     SELECT
         white as player,
@@ -38,7 +42,7 @@ FROM(
     FROM games
     WHERE black = 'seabass927'
 ) as q
-WHERE utc_date < '2024-06-02';
+WHERE utc_date < '2024-06-02';*/
 
 
 /* Overall Accuracy */

@@ -1,9 +1,10 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import * as uci from "./uci.js";
+import fs from "fs";
 
-import { v5 as uuidv5 } from "uuid";
+import * as uci from "./uci.js";
+import * as database from "./database/index.js";
 
 const N_VAL = 781;
 const B_VAL = 825;
@@ -18,51 +19,68 @@ const MID_PHASE = "m";
 const END_PHASE = "e";
 
 
-async function procGame(gameObj) {
-    const { tags, halfMoves } = gameObj;
+let procGameInterval;
 
-    const hashName = [
-        tags["event"],
-        tags["white"],
-        tags["black"],
-        tags["result"],
-        tags["utcDate"],
-        tags["utcTime"],
-        ...halfMoves.map((halfMove) => { return halfMove["san"]; })
-    ].join("").replace(/\s+/g, "");
-
-    const hash = uuidv5(
-        hashName,
-        process.env.PA_NAMESPACE,
-    );
-
-    const evals = await calcEvals(halfMoves);
-    const winPcts = calcWinPcts(evals);
-    const accs = calcAccs(winPcts);
-    const phases = calcPhases(halfMoves);
-
-    const [ whiteAcc, blackAcc ] = calcGameAccs(halfMoves, accs);     
-
-    return {
-        tags: { hash, ...tags, whiteAcc, blackAcc },
-        halfMoves: halfMoves.map((_, n) => {
-            return {
-                ...halfMoves.at(n),
-                ...evals.at(n),
-                winPct: winPcts.at(n),
-                acc: accs.at(n),
-                phase: phases.at(n)
-            };
-        })
-    };
+if((await fs.promises.readdir(process.env.GAME_QUEUE_PATH)).length > 0) {
+    procGameInterval = setInterval(procNextGame, 100);
 }
 
+fs.watch(process.env.GAME_QUEUE_PATH, async(eventType) => {
+    if(eventType === "rename") {
+        const queueDir = await fs.promises.readdir(process.env.GAME_QUEUE_PATH);
 
-async function calcEvals(halfMoves) {
+        if(!procGameInterval && queueDir.length > 0) {
+            procGameInterval = setInterval(procNextGame, 100);
+        } else if(procGameInterval && queueDir.length === 0) {
+            clearInterval(procGameInterval);
+            procGameInterval = null;
+        }
+    }
+});
+
+
+async function procNextGame() {
+    clearInterval(procGameInterval);
+
+    const filename = (await fs.promises.readdir(process.env.GAME_QUEUE_PATH)).at(0);
+
+    const moveData = JSON.parse(await fs.promises.readFile(
+        process.env.GAME_QUEUE_PATH + filename,
+        { encoding: "utf8" }            
+    ));
+
+    const evals = await calcEvals(moveData["halfmoves"]);
+    const winPcts = calcWinPcts(evals);
+    const accs = calcAccs(winPcts);
+    const phases = calcPhases(moveData["halfmoves"]);
+
+    try {
+        await Promise.all(moveData["halfmoves"].map(async(halfmove, n) => {
+            return await database.query(
+                "INSERT INTO \
+                halfmove_stats \
+                (game_id, move_num, color, \
+                cps, mate, win_pct, acc, phase) \
+                VALUES \
+                ($1, $2, $3, $4, $5, $6, $7, $8)",
+                [moveData["gameId"], halfmove["moveNum"], halfmove["color"],
+                evals.at(n)["cps"], evals.at(n)["mate"],
+                winPcts.at(n), accs.at(n), phases.at(n)]
+            );
+        }));
+    } catch(err) {
+        console.log(err);
+    }
+
+    await fs.promises.unlink(process.env.GAME_QUEUE_PATH + filename);
+    procGameInterval = setInterval(procNextGame, 100);
+}
+
+async function calcEvals(halfmoves) {
     let evals = [];
 
-    for(const halfMove of halfMoves) {
-        const evalObj = await uci.evalPos(halfMove["fen"]);
+    for(const halfmove of halfmoves) {
+        const evalObj = await uci.evalPos(halfmove["fen"]);
         evals.push({ mate: evalObj.mate, cps: evalObj.cps });
     }
 
@@ -93,15 +111,15 @@ function calcAccs(winPcts) {
     return accs;
 };
 
-function calcPhases(halfMoves) {
+function calcPhases(halfmoves) {
     let phases = [];
     let phase = OPEN_PHASE;
 
-    for(const halfMove of halfMoves) {
-        const npm = getNonPawnMat(halfMove["fen"]);
-        if(phase === OPEN_PHASE && npm < MG_VAL_LIMIT) {
+    for(const halfmove of halfmoves) {
+        const nonPawnMat = getNonPawnMat(halfmove["fen"]);
+        if(phase === OPEN_PHASE && nonPawnMat < MG_VAL_LIMIT) {
             phase = MID_PHASE;
-        } else if(phase === MID_PHASE && npm < EG_VAL_LIMIT) {
+        } else if(phase === MID_PHASE && nonPawnMat < EG_VAL_LIMIT) {
             phase = END_PHASE;
         }
 
@@ -112,29 +130,29 @@ function calcPhases(halfMoves) {
 };
 
 
-function calcGameAccs(halfMoves, accs) {
+function calcGameAccs(halfmoves, accs) {
     let whiteAccSum = 0;
     let blackAccSum = 0;
 
-    for(let n = 0; n < halfMoves.length; n++) {
-        if(halfMoves.at(n)["color"] === "w") {
+    for(let n = 0; n < halfmoves.length; n++) {
+        if(halfmoves.at(n)["color"] === "w") {
             whiteAccSum += accs.at(n);
-        } else if(halfMoves.at(n)["color"] === "b") {
+        } else if(halfmoves.at(n)["color"] === "b") {
             blackAccSum += accs.at(n);
         }
     }
 
-    const whiteHalfMoveSum =
-        halfMoves.length % 2 === 0 ? halfMoves.length / 2 : ((halfMoves.length - 1) / 2) + 1;
+    const whiteHalfmoveSum =
+        halfmoves.length % 2 === 0 ? halfmoves.length / 2 : ((halfmoves.length - 1) / 2) + 1;
     
-    const blackHalfMoveSum =
-        halfMoves.length % 2 === 0 ? halfMoves.length / 2 : (halfMoves.length - 1) / 2;
+    const blackHalfmoveSum =
+        halfmoves.length % 2 === 0 ? halfmoves.length / 2 : (halfmoves.length - 1) / 2;
 
     const whiteAcc =
-        Math.round(((whiteAccSum / whiteHalfMoveSum) + Number.EPSILON) * 100) / 100;
+        Math.round(((whiteAccSum / whiteHalfmoveSum) + Number.EPSILON) * 100) / 100;
     
     const blackAcc =
-        Math.round(((blackAccSum / blackHalfMoveSum) + Number.EPSILON) * 100) / 100;
+        Math.round(((blackAccSum / blackHalfmoveSum) + Number.EPSILON) * 100) / 100;
 
     return [ whiteAcc, blackAcc ];
 };
@@ -180,5 +198,3 @@ function getNonPawnMat(fen) {
 
     return npm;
 };
-
-export default procGame;

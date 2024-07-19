@@ -1,3 +1,7 @@
 TRUNCATE TABLE games CASCADE;
+TRUNCATE TABLE game_stats CASCADE;
 
-TRUNCATE TABLE half_moves;
+TRUNCATE TABLE halfmoves;
+TRUNCATE TABLE halfmove_stats;
+
+TRUNCATE TABLE users;

@@ -15,23 +15,7 @@ import * as database from "./database/index.js";
 const checkTagsRegex = /(?:\[(?:[A-Za-z_]+) \"(?:.+)\"\](?:\r?\n)?)+/;
 const checkMovesRegex = /(?:\d+\. (?:O-O(?:-O)? |(?:[NBRQK](?:[a-h]|[1-8])?[a-h]?|[a-h])[1-8]?(?:=[NBRQ])?(?:x[a-h][1-8](?:=[NBRQ])?)?(?:\+|#)? ){1,2})+(?:1-0|0-1|1\/2-1\/2|\*)/;
 
-const captureTagsRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g
-
-
-let stageGameInterval;
-
-fs.watch(process.env.GAME_STAGING_PATH, async(eventType) => {
-    if(eventType === "rename") {
-        const stagingDir = await fs.promises.readdir(process.env.GAME_STAGING_PATH);
-
-        if(!stageGameInterval && stagingDir.length > 0) {
-            stageGameInterval = setInterval(stageNextGame, 250);
-        } else if(stageGameInterval && stagingDir.length === 0) {
-            clearInterval(stageGameInterval);
-            stageGameInterval = null;
-        }
-    }
-});
+const captureTagsRegex = /\[([A-Za-z_]+) \"(.+)\"\]/g;
 
 
 class gameStore {
@@ -118,6 +102,8 @@ function getFileBaseName(req, file, cb) {
 
 
 async function stageNextGame() {
+    clearInterval(stageGameInterval);
+
     const filename = (await fs.promises.readdir(process.env.GAME_STAGING_PATH)).at(0);
 
     const game = await fs.promises.readFile(
@@ -164,7 +150,7 @@ async function stageNextGame() {
         await Promise.all(halfmoves.map(async(halfmove) => {
             return await database.query(
                 "INSERT INTO \
-                half_moves \
+                halfmoves \
                 (game_id, move_num, color, san) \
                 VALUES \
                 ($1, $2, $3, $4)",
@@ -194,6 +180,7 @@ async function stageNextGame() {
     );
 
     await fs.promises.unlink(process.env.GAME_STAGING_PATH + filename);
+    stageGameInterval = setInterval(stageNextGame, 100);
 }
 
 function pgn2obj(game) {
@@ -246,6 +233,26 @@ function pgn2obj(game) {
 
     return { tags, halfmoves };
 };
+
+
+let stageGameInterval;
+
+if((await fs.promises.readdir(process.env.GAME_STAGING_PATH)).length > 0) {
+    stageGameInterval = setInterval(stageNextGame, 100);
+}
+
+fs.watch(process.env.GAME_STAGING_PATH, async(eventType) => {
+    if(eventType === "rename") {
+        const stagingDir = await fs.promises.readdir(process.env.GAME_STAGING_PATH);
+
+        if(!stageGameInterval && stagingDir.length > 0) {
+            stageGameInterval = setInterval(stageNextGame, 100);
+        } else if(stageGameInterval && stagingDir.length === 0) {
+            clearInterval(stageGameInterval);
+            stageGameInterval = null;
+        }
+    }
+});
 
 
 export default () => {
