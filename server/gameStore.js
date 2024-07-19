@@ -2,6 +2,8 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import os from "os";
+import path from "path";
+
 import fs from "fs";
 import readline from "readline";
 
@@ -182,12 +184,12 @@ async function stageNextGame() {
                 color: halfmove["color"],
                 lan: halfmove["lan"],
                 fen: halfmove["fen"]
-            } 
+            }
         })],
     };
 
     await fs.promises.writeFile(
-        process.env.GAME_QUEUE_PATH + filename,
+        process.env.GAME_QUEUE_PATH + path.parse(filename).name + ".json",
         JSON.stringify(moveData)
     );
 
