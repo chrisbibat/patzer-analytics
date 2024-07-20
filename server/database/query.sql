@@ -1,64 +1,79 @@
-SELECT * FROM games;
+/*SELECT * FROM games;
 SELECT * FROM game_stats;
 
 SELECT * FROM halfmoves;
 SELECT * FROM halfmove_stats;
 
-SELECT * FROM users;
+SELECT * FROM users;*/
 
 
-/* Overall ELO */
+/*INSERT INTO game_stats
+(id, white_acc, black_acc, white_perf_elo, black_perf_elo)
+VALUES
+('78650222-6499-5ff8-9138-81aa4b23425d'::UUID, 80.00, 80.00, 1500, 1500);
 
-/*SELECT ROUND(AVG(q.color_elo), 2) as color_elo
+INSERT INTO game_stats
+(id, white_acc, black_acc, white_perf_elo, black_perf_elo)
+VALUES
+('50616167-acea-5228-8135-4b568f5cdbe5'::UUID, 90.00, 90.00, 1800, 1800);*/
+
+
+WITH
+    player_stats AS (
+        SELECT
+            games.id, white, black, white_elo, black_elo, white_acc, black_acc
+        FROM
+            games
+        INNER JOIN
+            game_stats
+        ON
+            games.id = game_stats.id
+        /*WHERE 
+            utc_date <= '2024-06-03' AND utc_time <= '02:00:00'*/
+    )
+
+SELECT 'white' AS color, white AS player, ROUND(COALESCE(AVG(elo), 0)) AS elo, ROUND(COALESCE(AVG(acc), 0), 2) AS acc
 FROM(
     SELECT
-        white as player,
-        white_elo as color_elo
-    FROM games
-    WHERE white = 'seabass927'
+        white,
+        white_elo AS elo,
+        white_acc AS acc
+    FROM
+        player_stats
+    WHERE
+        white = 'seabass927'
     UNION ALL
     SELECT
-        black as player,
-        black_elo as color_elo
-    FROM games
-    WHERE black = 'seabass927'
-) as q;*/
+        black,
+        black_elo AS elo,
+        black_acc AS acc
+    FROM
+        player_stats
+    WHERE
+        black = 'seabass927'
+)
+GROUP BY white
 
-/* To Date */
+UNION ALL
 
-/*SELECT ROUND(AVG(q.elo), 2) as white_avg_elo
+SELECT 'black' AS color, black AS player, ROUND(COALESCE(AVG(elo), 0)) AS elo, ROUND(COALESCE(AVG(acc), 0), 2) AS acc
 FROM(
     SELECT
-        white as player,
-        white_elo as elo,
-        utc_date
-    FROM games
-    WHERE white = 'seabass927'
+        black,
+        black_elo AS elo,
+        black_acc AS acc
+    FROM
+        player_stats
+    WHERE
+        black = 'backitupbackitup'
     UNION ALL
     SELECT
-        black as player,
-        black_elo as elo,
-        utc_date
-    FROM games
-    WHERE black = 'seabass927'
-) as q
-WHERE utc_date < '2024-06-02';*/
-
-
-/* Overall Accuracy */
-
-/*SELECT ROUND(AVG(q.color_acc), 2) as color_acc
-FROM(
-    SELECT
-        white as player,
-        white_acc as color_acc
-    FROM games
-    WHERE white = 'seabass927'
-    UNION ALL
-    SELECT
-        black as player,
-        black_acc as color_acc
-    FROM games
-    WHERE black = 'seabass927'
-) as q
-GROUP BY q.player;*/
+        white,
+        white_elo AS elo,
+        white_acc AS acc
+    FROM
+        player_stats
+    WHERE
+        white = 'backitupbackitup'
+)
+GROUP BY black;

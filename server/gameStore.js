@@ -128,8 +128,7 @@ async function stageNextGame() {
 
     try {
         await database.query(
-            "INSERT INTO \
-            games \
+            "INSERT INTO games \
             (id, event, site, \
             white, black, result, \
             utc_date, utc_time, \
@@ -146,7 +145,11 @@ async function stageNextGame() {
             tags["variant"], tags["timeControl"],
             tags["eco"], tags["opening"], tags["termination"]]
         );
+    } catch(err) {
+        console.log(err);
+    }
 
+    try {
         await Promise.all(halfmoves.map(async(halfmove) => {
             return await database.query(
                 "INSERT INTO \

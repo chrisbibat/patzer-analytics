@@ -72,6 +72,87 @@ async function procNextGame() {
         console.log(err);
     }
 
+    const { whiteAcc, blackAcc } = calcGameAccs(moveData["halfmoves"], accs);
+
+    try {
+        const gameInfoRes = await database.query(
+            "SELECT white, black, utc_date, utc_time \
+            FROM games \
+            WHERE id = $1;", [moveData["gameId"]]
+        );
+
+        const white = gameInfoRes["rows"].at(0)["white"];
+        const black = gameInfoRes["rows"].at(0)["black"];
+
+        const utcDate = gameInfoRes["rows"].at(0)["utc_date"];
+        const utcTime = gameInfoRes["rows"].at(0)["utc_time"];
+
+        const playerStatsToDateRes = await database.query(
+            "WITH \
+                player_stats AS ( \
+                    SELECT \
+                        games.id, white, black, white_elo, black_elo, white_acc, black_acc \
+                    FROM \
+                        games \
+                    INNER JOIN \
+                        game_stats \
+                    ON \
+                        games.id = game_stats.id \
+                    WHERE  \
+                        utc_time <= $1 \
+                ) \
+            \
+            SELECT 'white' AS color, white AS player, ROUND(COALESCE(AVG(elo), 0)) AS elo, ROUND(COALESCE(AVG(acc), 0), 2) AS acc \
+            FROM( \
+                SELECT \
+                    white, \
+                    white_elo AS elo, \
+                    white_acc AS acc \
+                FROM \
+                    player_stats \
+                WHERE \
+                    white = $2 \
+                UNION ALL \
+                SELECT \
+                    black, \
+                    black_elo AS elo, \
+                    black_acc AS acc \
+                FROM \
+                    player_stats \
+                WHERE \
+                    black = $2 \
+            ) \
+            GROUP BY white \
+            \
+            UNION ALL \
+            \
+            SELECT 'black' AS color, black AS player, ROUND(COALESCE(AVG(elo), 0)) AS elo, ROUND(COALESCE(AVG(acc), 0), 2) AS acc \
+            FROM( \
+                SELECT \
+                    black, \
+                    black_elo AS elo, \
+                    black_acc AS acc \
+                FROM \
+                    player_stats \
+                WHERE \
+                    black = $3 \
+                UNION ALL \
+                SELECT \
+                    white, \
+                    white_elo AS elo, \
+                    white_acc AS acc \
+                FROM \
+                    player_stats \
+                WHERE \
+                    white = $3 \
+            ) \
+            GROUP BY black;",
+            []
+        );        
+    } catch(err) {
+        console.log(err);
+    }
+
     await fs.promises.unlink(process.env.GAME_QUEUE_PATH + filename);
     procGameInterval = setInterval(procNextGame, 100);
 }
@@ -154,7 +235,7 @@ function calcGameAccs(halfmoves, accs) {
     const blackAcc =
         Math.round(((blackAccSum / blackHalfmoveSum) + Number.EPSILON) * 100) / 100;
 
-    return [ whiteAcc, blackAcc ];
+    return { whiteAcc, blackAcc };
 };
 
 
@@ -175,26 +256,26 @@ function calcAcc(winPct, prevWinPct) {
 }
 
 function getNonPawnMat(fen) {
-    let npm = 0;
+    let nonPawnMat = 0;
 
     for(const ch of fen) {
         switch(ch.toLowerCase()) {
             case "n":
-                npm += N_VAL;
+                nonPawnMat += N_VAL;
                 break;
             case "b":
-                npm += B_VAL;
+                nonPawnMat += B_VAL;
                 break;
             case "r":
-                npm += R_VAL;
+                nonPawnMat += R_VAL;
                 break;
             case "q":
-                npm += Q_VAL;
+                nonPawnMat += Q_VAL;
                 break;
             default:
                 break;
         }
     }
 
-    return npm;
+    return nonPawnMat;
 };
