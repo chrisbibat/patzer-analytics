@@ -1,10 +1,10 @@
-SELECT * FROM games;
+/*SELECT * FROM games;
 SELECT * FROM game_stats;
 
 SELECT * FROM halfmoves;
 SELECT * FROM halfmove_stats;
 
-SELECT * FROM users;
+SELECT * FROM users;*/
 
 
 /*INSERT INTO game_stats
@@ -75,3 +75,49 @@ FROM(
         white = 'seabass927'
 )
 GROUP BY black;*/
+
+
+/* get lichess name */
+/*SELECT lichess_name FROM users where name = 'seabass'*/
+
+
+
+/* average perf elo */
+
+WITH
+    player_stats AS (
+        SELECT
+            games.id, white, black, white_perf_elo, black_perf_elo
+        FROM
+            games
+        LEFT JOIN
+            game_stats
+        ON
+            games.id = game_stats.id
+    )
+
+SELECT ROUND(AVG(white_perf_elo)) AS perf_elo
+FROM player_stats
+WHERE white = 'seabass927'
+UNION ALL
+SELECT ROUND(AVG(black_perf_elo)) AS perf_elo
+FROM player_stats
+WHERE black = 'seabass927';
+
+/*FROM(
+    SELECT
+        white,
+        white_perf_elo
+    FROM
+        player_stats
+    WHERE
+        white = 'seabass927'
+    UNION ALL
+    SELECT
+        black,
+        black_perf_elo
+    FROM
+        player_stats
+    WHERE
+        black = 'seabass927'
+)*/
