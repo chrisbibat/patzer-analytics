@@ -72,7 +72,7 @@ async function procNextGame() {
         console.log(err);
     }
 
-    const { whiteAcc, blackAcc } = calcGameAccs(moveData["halfmoves"], accs);
+    const { whiteGameAcc, blackGameAcc } = calcGameAccs(moveData["halfmoves"], accs);
 
     try {
         const gameInfoRes = await database.query(
@@ -84,7 +84,9 @@ async function procNextGame() {
         const white = gameInfoRes["rows"].at(0)["white"];
         const black = gameInfoRes["rows"].at(0)["black"];
 
-        const utcDate = gameInfoRes["rows"].at(0)["utc_date"];
+        const utcDateRaw = gameInfoRes["rows"].at(0)["utc_date"];
+        const utcDate = utcDateRaw.toISOString().split("T").at(0);
+
         const utcTime = gameInfoRes["rows"].at(0)["utc_time"];
 
         const playerStatsToDateRes = await database.query(
@@ -94,49 +96,15 @@ async function procNextGame() {
                         games.id, white, black, white_elo, black_elo, white_acc, black_acc \
                     FROM \
                         games \
-                    INNER JOIN \
+                    LEFT JOIN \
                         game_stats \
                     ON \
                         games.id = game_stats.id \
                     WHERE  \
-                        utc_time <= $1 \
+                        utc_date <= $1 AND utc_time <= $2 \
                 ) \
-            \
-            SELECT 'white' AS color, white AS player, ROUND(COALESCE(AVG(elo), 0)) AS elo, ROUND(COALESCE(AVG(acc), 0), 2) AS acc \
+            SELECT ROUND(AVG(elo)) AS elo, ROUND(AVG(acc), 2) AS acc \
             FROM( \
-                SELECT \
-                    white, \
-                    white_elo AS elo, \
-                    white_acc AS acc \
-                FROM \
-                    player_stats \
-                WHERE \
-                    white = $2 \
-                UNION ALL \
-                SELECT \
-                    black, \
-                    black_elo AS elo, \
-                    black_acc AS acc \
-                FROM \
-                    player_stats \
-                WHERE \
-                    black = $2 \
-            ) \
-            GROUP BY white \
-            \
-            UNION ALL \
-            \
-            SELECT 'black' AS color, black AS player, ROUND(COALESCE(AVG(elo), 0)) AS elo, ROUND(COALESCE(AVG(acc), 0), 2) AS acc \
-            FROM( \
-                SELECT \
-                    black, \
-                    black_elo AS elo, \
-                    black_acc AS acc \
-                FROM \
-                    player_stats \
-                WHERE \
-                    black = $3 \
-                UNION ALL \
                 SELECT \
                     white, \
                     white_elo AS elo, \
@@ -145,9 +113,60 @@ async function procNextGame() {
                     player_stats \
                 WHERE \
                     white = $3 \
+                UNION ALL \
+                SELECT \
+                    black, \
+                    black_elo AS elo, \
+                    black_acc AS acc \
+                FROM \
+                    player_stats \
+                WHERE \
+                    black = $3 \
+            ) \
+            GROUP BY white \
+            UNION ALL \
+            SELECT ROUND(AVG(elo)) AS elo, ROUND(AVG(acc), 2) AS acc \
+            FROM( \
+                SELECT \
+                    black, \
+                    black_elo AS elo, \
+                    black_acc AS acc \
+                FROM \
+                    player_stats \
+                WHERE \
+                    black = $4 \
+                UNION ALL \
+                SELECT \
+                    white, \
+                    white_elo AS elo, \
+                    white_acc AS acc \
+                FROM \
+                    player_stats \
+                WHERE \
+                    white = $4 \
             ) \
             GROUP BY black;",
-            []
+            [utcDate, utcTime, white, black]
+        );
+
+        const whiteStats = playerStatsToDateRes.rows.at(0);
+        const blackStats = playerStatsToDateRes.rows.at(1);
+
+        const whitePerfElo =
+            Math.round(whiteStats["acc"] ? whiteStats["elo"] * (whiteGameAcc / whiteStats["acc"]) : whiteStats["elo"]);
+        const blackPerfElo =
+            Math.round(blackStats["acc"] ? blackStats["elo"] * (blackGameAcc / blackStats["acc"]) : blackStats["elo"]);
+    
+        await database.query(
+            "INSERT INTO game_stats \
+            (id, \
+            white_acc, black_acc, \
+            white_perf_elo, black_perf_elo) \
+            VALUES \
+            ($1, $2, $3, $4, $5)",
+            [moveData["gameId"],
+            whiteGameAcc, blackGameAcc,
+            whitePerfElo, blackPerfElo]
         );        
     } catch(err) {
         console.log(err);
@@ -229,13 +248,13 @@ function calcGameAccs(halfmoves, accs) {
     const blackHalfmoveSum =
         halfmoves.length % 2 === 0 ? halfmoves.length / 2 : (halfmoves.length - 1) / 2;
 
-    const whiteAcc =
-        Math.round(((whiteAccSum / whiteHalfmoveSum) + Number.EPSILON) * 100) / 100;
+    const whiteGameAcc =
+        Math.round((whiteAccSum / whiteHalfmoveSum) * 100) / 100;
     
-    const blackAcc =
-        Math.round(((blackAccSum / blackHalfmoveSum) + Number.EPSILON) * 100) / 100;
+    const blackGameAcc =
+        Math.round((blackAccSum / blackHalfmoveSum) * 100) / 100;
 
-    return { whiteAcc, blackAcc };
+    return { whiteGameAcc, blackGameAcc };
 };
 
 
