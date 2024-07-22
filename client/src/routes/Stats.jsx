@@ -4,6 +4,26 @@ import { useParams } from "react-router-dom";
 //import StatsApi from "../api/StatsApi";
 //import { statsContext } from "../context/StatsContext";
 
+import { Bar } from "react-chartjs-2";
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend
+} from "chart.js"
+
+ChartJS.register(
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    Title,
+    Tooltip,
+    Legend
+);
+
 
 function Stats(props) {
     const { user } = useParams();
@@ -27,11 +47,44 @@ function Stats(props) {
         return <div>Loading...</div>
     }
 
+    const barChartData = {
+        labels: [
+            "White",
+            "Black"
+        ],
+        datasets: [
+            {
+                labels: [],
+                data: [data.perf_elo_as_white, data.perf_elo_as_black],
+                backgroundColor: [
+                    "rgb(255, 255, 255)",
+                    "rgb(0, 0, 0)"
+                ],
+                borderColor: [
+                    "rgb(0, 0, 0)",
+                    "rgb(255, 255, 255)"
+                ],
+                borderWidth: 3
+            }
+        ]
+    };
+
+    const barChartOptions = {
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    };
+
     return(
         <div>
             <h1>Overview for { user }</h1>
-            <p>ELO as White { data.perf_elo_as_white }</p>
-            <p>ELO as Black { data.perf_elo_as_black }</p>
+            <br></br>
+            <h3>Performance ELO</h3>
+            <Bar options={barChartOptions} data={barChartData} />
+            <p>ELO as White: { data.perf_elo_as_white }</p>
+            <p>ELO as Black: { data.perf_elo_as_black }</p>
         </div>
     );
 };
