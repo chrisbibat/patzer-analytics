@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useEffect, useContext } from "react";
 import { useParams } from "react-router-dom";
 
 import StatsApi from "../api/StatsApi";
@@ -38,7 +38,7 @@ function Stats(props) {
         }
     }
 
-    useEffect(() => {        
+    useEffect(async() => {        
         fetchData();
     }, []);
 
