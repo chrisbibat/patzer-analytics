@@ -5,13 +5,13 @@ import GameUpload from "./routes/GameUpload";
 import { GameUploadContextProvider } from "./context/GameUploadContext";
 
 import Stats from "./routes/Stats";
-//import { StatsContextProvider } from "./context/StatsContext";
+import { StatsContextProvider } from "./context/StatsContext";
 
 
 function App() {
     return(    
         <GameUploadContextProvider>
-        {/* <StatsContextProvider> */}
+        <StatsContextProvider>
             <div>
                 <Router>
                     <Routes>                    
@@ -20,7 +20,7 @@ function App() {
                     </Routes>
                 </Router>
             </div>
-        {/* </StatsContextProvider> */}
+        </StatsContextProvider>
         </GameUploadContextProvider>
     );
 };

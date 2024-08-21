@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { useParams } from "react-router-dom";
 
-//import StatsApi from "../api/StatsApi";
-//import { statsContext } from "../context/StatsContext";
+import StatsApi from "../api/StatsApi";
+import { statsContext } from "../context/StatsContext";
 
 import { Bar } from "react-chartjs-2";
 import {
@@ -27,13 +27,12 @@ ChartJS.register(
 
 function Stats(props) {
     const { user } = useParams();
-    const [ data, setData ] = useState({});
+    const { data, setData } = useContext(statsContext);
     
     async function fetchData() {
         try {
-            const res = await fetch("http://localhost:3000/api/v1/stats/" + user);
-            const resObj = await res.json();
-            setData(resObj.data);
+            const res = await StatsApi.get("/" + user);
+            setData(res.data.data)
         } catch(err) {
             console.log(err);
         }
