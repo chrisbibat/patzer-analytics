@@ -38,7 +38,7 @@ function Stats(props) {
         }
     }
 
-    useEffect(async() => {        
+    useEffect(() => {        
         fetchData();
     }, []);
 
@@ -81,7 +81,16 @@ function Stats(props) {
             <h1>Overview for { user }</h1>
             <br></br>
             <h3>Performance ELO</h3>
-            <Bar options={barChartOptions} data={barChartData} />
+            <div class="container">
+                <div class="row">
+                    <div class="col">
+                        <Bar options={barChartOptions} data={barChartData}/>
+                    </div>
+                    <div class="col">
+                        <Bar options={barChartOptions} data={barChartData}/>
+                    </div>
+                </div>
+            </div>
             <p>ELO as White: { data.perf_elo_as_white }</p>
             <p>ELO as Black: { data.perf_elo_as_black }</p>
         </div>
