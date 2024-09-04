@@ -1,10 +1,12 @@
-/*SELECT * FROM games;
+SELECT * FROM games;
 SELECT * FROM game_stats;
 
 SELECT * FROM halfmoves;
 SELECT * FROM halfmove_stats;
 
-SELECT * FROM users;*/
+SELECT * FROM users;
+
+INSERT INTO users(name, lichess_name) VALUES('seabass', 'seabass927');
 
 
 /*INSERT INTO game_stats

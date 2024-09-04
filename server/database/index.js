@@ -1,8 +1,13 @@
-import pg from "pg";
-const { Pool } = pg;
+import dotenv from "dotenv";
+dotenv.config();
 
-const pool = new Pool();
+import postgres from "postgres";
+const sql = postgres({
+    host: process.env.PGHOST,
+    user: process.env.PGUSER,
+    database: process.env.PGDATABASE,
+    password: process.env.PGPASSWORD,
+    port: process.env.PGPORT
+});
 
-export const query = async(text, params) => {
-    return await pool.query(text, params)
-};
+export default sql;

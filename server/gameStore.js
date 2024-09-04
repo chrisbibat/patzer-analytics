@@ -10,7 +10,7 @@ import readline from "readline";
 import { v5 as uuidv5, v7 as uuidv7 } from "uuid";
 import chessjs from "chess.js";
 
-import * as database from "./database/index.js";
+import sql from "./database/index.js";
 
 const checkTagsRegex = /(?:\[(?:[A-Za-z_]+) \"(?:.+)\"\](?:\r?\n)?)+/;
 const checkMovesRegex = /(?:\d+\. (?:O-O(?:-O)? |(?:[NBRQK](?:[a-h]|[1-8])?[a-h]?|[a-h])[1-8]?(?:=[NBRQ])?(?:x[a-h][1-8](?:=[NBRQ])?)?(?:\+|#)? ){1,2})+(?:1-0|0-1|1\/2-1\/2|\*)/;
@@ -127,39 +127,37 @@ async function stageNextGame() {
     );
 
     try {
-        await database.query(
-            "INSERT INTO games \
-            (id, event, site, \
-            white, black, result, \
-            utc_date, utc_time, \
-            white_elo, black_elo, \
-            variant, time_control, \
-            eco, opening, termination) \
-            VALUES \
-            ($1, $2, $3, $4, $5, $6, $7, $8, \
-            $9, $10, $11, $12, $13, $14, $15)",
-            [gameId, tags["event"], tags["site"],
-            tags["white"], tags["black"], tags["result"],
-            tags["utcDate"], tags["utcTime"],
-            tags["whiteElo"], tags["blackElo"],
-            tags["variant"], tags["timeControl"],
-            tags["eco"], tags["opening"], tags["termination"]]
-        );
+        await sql`
+            INSERT INTO games
+            (id, event, site,
+            white, black, result,
+            utc_date, utc_time,
+            white_elo, black_elo,
+            variant, time_control,
+            eco, opening, termination)
+
+            VALUES
+            (${gameId}, ${tags["event"]}, ${tags["site"]},
+            ${tags["white"]}, ${tags["black"]}, ${tags["result"]},
+            ${tags["utcDate"]}, ${tags["utcTime"]},
+            ${tags["whiteElo"]}, ${tags["blackElo"]},
+            ${tags["variant"]}, ${tags["timeControl"]},
+            ${tags["eco"]}, ${tags["opening"]}, ${tags["termination"]});
+        `;
     } catch(err) {
         console.log(err);
     }
 
     try {
         await Promise.all(halfmoves.map(async(halfmove) => {
-            return await database.query(
-                "INSERT INTO \
-                halfmoves \
-                (game_id, move_num, color, san) \
-                VALUES \
-                ($1, $2, $3, $4)",
-                [gameId, halfmove["moveNum"],
-                halfmove["color"], halfmove["san"]]
-            );
+            return await sql`
+                INSERT INTO halfmoves
+                (game_id, move_num, color, san)
+
+                VALUES
+                (${gameId}, ${halfmove["moveNum"]},
+                ${halfmove["color"]}, ${halfmove["san"]});
+            `;
         }));
     } catch(err) {
         console.log(err);

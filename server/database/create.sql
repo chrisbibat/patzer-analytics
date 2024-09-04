@@ -66,5 +66,3 @@ CREATE TABLE IF NOT EXISTS users(
     chess_com_name VARCHAR(32),
     CHECK ((lichess_name IS NOT NULL) OR (chess_com_name IS NOT NULL))
 );
-
-INSERT INTO users(name, lichess_name) VALUES('seabass', 'seabass927');
