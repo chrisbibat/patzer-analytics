@@ -1,5 +1,5 @@
 import React, { useEffect, useContext } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 
 import StatsApi from "../api/StatsApi";
 import { statsContext } from "../context/StatsContext";
@@ -27,11 +27,14 @@ ChartJS.register(
 
 function Stats(props) {
     const { user } = useParams();
+    //const { query } = useSearchParams();
     const { data, setData } = useContext(statsContext);
     
     async function fetchData() {
         try {
-            const res = await StatsApi.get("/" + user);
+            const res = await StatsApi.get("/" + user +
+                "?opening=Sicilian+Defense" 
+            );
             setData(res.data.data)
         } catch(err) {
             console.log(err);
@@ -73,17 +76,32 @@ function Stats(props) {
             legend: {
                 display: false
             }
+        },
+        aspectRatio: 1,
+        scales: {
+            y: {
+                type: "linear",
+                beginAtZero: false,
+                ticks: {
+                    precision: 0
+                },
+                grace: "10%"
+            }
         }
     };
 
     return(
-        <div>
-            <h1>Overview for { user }</h1>
-            <br></br>
-            <h3>Performance ELO</h3>
-            <Bar options={barChartOptions} data={barChartData}/>
-            <p>ELO as White: { data.perf_elo_as_white }</p>
-            <p>ELO as Black: { data.perf_elo_as_black }</p>
+        <div class="container-fluid p-3">
+            <div class="row">
+                <div class="col">
+                    <h1>Overview for { user }</h1>
+                </div>
+            </div>
+            <div class="row ps-5 pt-3">
+                <div class="col-4">
+                    <Bar options={barChartOptions} data={barChartData}/>
+                </div>
+            </div>
         </div>
     );
 };

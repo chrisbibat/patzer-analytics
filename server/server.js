@@ -34,6 +34,10 @@ app.get("/api/v1/stats/:user", async(req, res) => {
             FROM games
             LEFT JOIN game_stats
             ON games.id = game_stats.id
+            ${
+                req.query.opening ? sql`WHERE opening LIKE ${req.query.opening + '%'}`
+                : sql``
+            }
         )
 
         SELECT ROUND(AVG(white_perf_elo)) AS perf_elo
