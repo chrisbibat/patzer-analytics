@@ -85,22 +85,40 @@ function Stats(props) {
                 ticks: {
                     precision: 0
                 },
-                grace: "10%"
+                grace: "20%"
             }
         }
     };
 
     return(
-        <div class="container-fluid p-3">
+        <div class="container-fluid p-4">
             <div class="row">
                 <div class="col">
                     <h1>Overview for { user }</h1>
                 </div>
             </div>
-            <div class="row ps-5 pt-3">
-                <div class="col-4">
-                    <Bar options={barChartOptions} data={barChartData}/>
+
+            <ul class="nav nav-tabs" id="myTab">
+                <li class="nav-item">
+                    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home-tab-pane" type="button">Color</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile-tab-pane" type="button">Opening</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact-tab-pane" type="button">Phase</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="home-tab-pane" role="tabpanel" tabindex="0">
+                <div class="row">
+                    <div class="col-4">
+                        <Bar options={barChartOptions} data={barChartData}/>
+                    </div>
+                </div>  
                 </div>
+                <div class="tab-pane fade" id="profile-tab-pane" role="tabpanel" tabindex="0">Opening</div>
+                <div class="tab-pane fade" id="contact-tab-pane" role="tabpanel" tabindex="0">Phase</div>
             </div>
         </div>
     );
