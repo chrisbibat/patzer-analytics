@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS games(
 	time_control VARCHAR(16),
 
 	eco VARCHAR(3) NOT NULL,
-	opening VARCHAR(64) NOT NULL,
+	opening VARCHAR(128) NOT NULL,
 
 	termination VARCHAR(32)
 );
@@ -66,3 +66,5 @@ CREATE TABLE IF NOT EXISTS users(
     chess_com_name VARCHAR(32),
     CHECK ((lichess_name IS NOT NULL) OR (chess_com_name IS NOT NULL))
 );
+
+INSERT INTO users(name, lichess_name) VALUES('seabass', 'seabass927');

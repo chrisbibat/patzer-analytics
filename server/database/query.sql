@@ -6,8 +6,6 @@ SELECT * FROM halfmove_stats;
 
 SELECT * FROM users;
 
-INSERT INTO users(name, lichess_name) VALUES('seabass', 'seabass927');
-
 
 /*INSERT INTO game_stats
 (id, white_acc, black_acc, white_perf_elo, black_perf_elo)

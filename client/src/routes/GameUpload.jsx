@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import gameUploadApi from "../api/GameUploadApi";
 import { gameUploadContext } from "../context/GameUploadContext";
 
